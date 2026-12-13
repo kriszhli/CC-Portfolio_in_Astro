@@ -1,0 +1,100 @@
+---
+import { Image, getImage } from 'astro:assets';
+import otter from '../assets/play/otter.png';
+import pool from '../assets/play/pool.png';
+const water = await getImage({ src: pool, width: 480, format: 'webp', quality: 94 });
+---
+<span class="tide" aria-hidden="true" style={{ '--water': `url("${water.src}")` }}>
+  <span class="pool">
+    <span class="waterline">
+      <span class="swimmer">
+        <Image src={otter} alt="" width={360} quality={94} loading="eager" draggable={false} />
+      </span>
+    </span>
+    <span class="foam"></span>
+  </span>
+  <span class="spray"><i></i><i></i><i></i><i></i></span>
+</span>
+
+<style>
+  .tide {
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.12;
+    pointer-events: none;
+    filter: drop-shadow(1px 2px 1px #36190778) drop-shadow(3px 5px 3px #4c250e51);
+  }
+  .pool, .foam {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    aspect-ratio: 3;
+    background: var(--water) center / 100% 100% no-repeat;
+  }
+  /* The two sides of the pool share the same photo, so the otter can
+     disappear behind the raised embroidered lip without a straight cut. */
+  .foam {
+    clip-path: polygon(0 59%, 12% 58%, 23% 69%, 34% 63%, 43% 72%, 54% 73%, 64% 61%,
+      74% 71%, 86% 60%, 100% 65%, 100% 100%, 0 100%);
+  }
+  .waterline {
+    position: absolute;
+    inset: -222% 5% 16%;
+    overflow: hidden;
+    border-radius: 0 0 45% 45% / 0 0 18% 18%;
+  }
+  .swimmer {
+    display: block;
+    position: absolute;
+    width: 88%;
+    left: 6%;
+    bottom: -2%;
+    transform-origin: center 83%;
+    filter: drop-shadow(2px 3px 2px #1421278f);
+  }
+  img { width: 100%; animation: float 3.2s ease-in-out infinite alternate; transform-origin: center 82%; }
+  .spray { display: none; position: absolute; inset: 0; }
+  .spray i {
+    position: absolute;
+    left: 27%;
+    bottom: 18%;
+    width: 7%;
+    aspect-ratio: .73;
+    border-radius: 70% 50% 60% 60%;
+    background: radial-gradient(ellipse at 36% 24%, #efffff 6%, #83e0df 24%, #158897 74%);
+    --dx: -310%; --dy: -380%;
+  }
+  .spray i:nth-child(2) { --dx: -405%; --dy: -224%; width: 5%; }
+  .spray i:nth-child(3) { left: 67%; --dx: 295%; --dy: -300%; }
+  .spray i:nth-child(4) { left: 67%; --dx: 390%; --dy: -445%; width: 5%; }
+
+  [data-motion="down"] .pool { animation: close-pool .24s .32s ease-in forwards; }
+  [data-motion="down"] .swimmer { animation: dive .38s ease-in forwards; }
+  [data-motion="up"] .pool { animation: open-pool .24s ease-out backwards; }
+  [data-motion="up"] .swimmer { animation: surface .52s .13s var(--ease) backwards; }
+  [data-motion] .spray { display: block; }
+  [data-motion] .spray i { animation: drop .34s .14s ease-out both; }
+  [data-motion="up"] .spray i { animation-delay: .22s; }
+  @keyframes float { from { transform: rotate(-4deg); } to { transform: translateY(4%) rotate(5deg); } }
+  @keyframes dive {
+    27% { transform: translateY(-6%) rotate(5deg); }
+    100% { transform: translateY(112%) rotate(-21deg); }
+  }
+  @keyframes surface {
+    from { transform: translateY(112%) rotate(13deg); }
+    67% { transform: translateY(-5%) rotate(-6deg); }
+    to { transform: none; }
+  }
+  @keyframes close-pool {
+    18% { transform: scale(1.06, 1.1); }
+    to { transform: scale(.05, .04); opacity: 0; }
+  }
+  @keyframes open-pool { from { transform: scale(.05,.04); opacity: 0; } }
+  @keyframes drop {
+    from { transform: scale(.3); opacity: 0; }
+    18% { opacity: 1; }
+    55% { transform: translate(calc(var(--dx)*.8), var(--dy)) rotate(-25deg); }
+    to { transform: translate(var(--dx), -45%) scale(.5); opacity: 0; }
+  }
+</style>

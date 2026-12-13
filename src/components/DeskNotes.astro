@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Note from './Note.astro';
+import Counting from './Counting.astro';
 import LunchSurvey from './LunchSurvey.astro';
 import resume from '../assets/PNGs/Resume_doc.png';
 import lunch from '../assets/lessons/lunch.png';
@@ -25,6 +26,10 @@ const plans = `${import.meta.env.BASE_URL}/lesson-plan/`;
   <p><strong>University of California, Santa Barbara</strong><br />BA in Communication and BA in Language, Culture, and Society<br />January 2021 – December 2023</p>
   <p><strong>Illinois elementary teaching license with ESL endorsement</strong><br />In progress as of my latest résumé.</p>
   <a class="button ribbon" data-resume href={resume.src}>View résumé</a>
+</Note>
+
+<Note id="count" title="Count in Chinese">
+  <Counting />
 </Note>
 
 <Note id="activity" title="Favorite school lunch">

@@ -1,9 +1,12 @@
+import { roam } from './otter';
 import { stitch } from './stitch';
 import { burst, canMove, chime } from './play';
 import { patchwork } from './patchwork';
 
 export function setupDesk() {
   const desk = document.querySelector<HTMLElement>('.desk-home')!;
+  const otter = desk.querySelector<HTMLAnchorElement>('.otter')!;
+  roam(desk, otter);
   stitch(desk, desk.querySelector<SVGSVGElement>('.embroidery')!);
   patchwork(desk.querySelector<HTMLButtonElement>('.name')!);
 
@@ -40,11 +43,13 @@ export function setupDesk() {
     link.addEventListener('blur', leave);
     link.addEventListener('click', leave);
   });
+  otter.addEventListener('pointerenter', clear);
+  otter.addEventListener('focus', clear);
 
   // Rotate through the vocabulary without hovering or delaying a link tap.
   let turn = 0;
   window.setInterval(() => {
-    if (!canMove() || document.hidden || active ||
+    if (!canMove() || document.hidden || active || otter.matches('[data-hover]') ||
         document.querySelector('dialog[open]') || desk.querySelector(':focus-visible')) return;
     show(links[++turn % links.length], true);
   }, 8000);
