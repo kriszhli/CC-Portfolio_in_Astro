@@ -1,9 +1,9 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import PlayControls from '../components/PlayControls.astro';
 import Resume from '../components/Resume.astro';
-import wordmark from '../assets/materials/title.png';
+import PatchworkName from '../components/PatchworkName.astro';
 import desk from '../assets/materials/desk.png';
 import verticalDesk from '../assets/materials/portrait-desk.png';
 import weave from '../assets/materials/weave.png';
@@ -61,7 +61,7 @@ const [mat, mobileMat, cotton, grain, strip, label, button, letter] = await Prom
             </svg>
             Back to desk
           </span>
-          <Image src={wordmark} alt="Ms. Cici Qiao" width={470} loading="eager" quality={94} />
+          <span class="signature"><PatchworkName compact /></span>
         </a>
       </header>
     )}
@@ -78,7 +78,7 @@ const [mat, mobileMat, cotton, grain, strip, label, button, letter] = await Prom
     height: var(--bar);
   }
   .home-link { display: inline-flex; align-items: center; gap: clamp(12px, 2vw, 32px); }
-  .home-link img {
+  .home-link .signature {
     width: clamp(132px, 19vw, 235px);
     filter: drop-shadow(1px 2px 1px #4a3117ab);
     transform: rotate(1deg);
@@ -87,6 +87,6 @@ const [mat, mobileMat, cotton, grain, strip, label, button, letter] = await Prom
   .home-link:hover .button { transform: rotate(-4deg) translateY(-1px); }
   @media (max-width: 540px) {
     header { justify-items: start; padding-left: max(12px, 13vw - 25px); }
-    .home-link img { display: none; }
+    .home-link .signature { display: none; }
   }
 </style>

@@ -1,0 +1,60 @@
+---
+import { getImage } from 'astro:assets';
+import letters from '../assets/materials/letters.png';
+import lowerA from '../assets/materials/lower-a.png';
+
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const [sheet, a] = await Promise.all([
+  getImage({ src: letters, width: compact ? 724 : letters.width, format: 'webp', quality: 95 }),
+  getImage({ src: lowerA, width: compact ? 80 : 320, format: 'webp', quality: 95 }),
+]);
+
+// Each window has transparent gutters on all sides. The dots belong to
+// their respective i patches and the period has its own key.
+const glyphs = [
+  // source x, y, width, height, relative width, height %, baseline %, tilt
+  [230,   3, 375, 344, 194, 89,  6, -2], // M
+  [705,  61, 201, 264,  85, 62,  9,  4], // s
+  [1041,132, 119, 119,  40, 23,  8,  0], // .
+  [156, 362, 283, 332, 129, 85,  7, -3], // C
+  [549, 362, 122, 325,  53, 78,  9,  2], // i
+  [771, 431, 218, 254,  94, 63,  8, -2], // c
+  [1101,360, 121, 325,  53, 77, 10, -1], // i
+  [ 79, 702, 350, 384, 166, 96,  0, -2], // Q
+  [515, 715, 127, 341,  53, 77, 10,  2], // i
+  [ 51,  98,1139,1090, 103, 63,  9, -3], // a (separate lowercase patch)
+  [1038,746, 311, 316, 111, 63,  8,  3], // o
+];
+---
+<span class="wordmark" role="img" aria-label="Ms. Cici Qiao">
+  {glyphs.map(([x, y, width, height, weight, size, lift, angle], index) => {
+    const source = index === 9 ? lowerA : letters;
+    const image = index === 9 ? a : sheet;
+    return (
+      <span class="key" style={{ flex: weight }}>
+        <span class="glyph" style={{
+          backgroundImage: `url("${image.src}")`,
+          backgroundSize: `${source.width / width * 100}% ${source.height / height * 100}%`,
+          backgroundPosition: `${x / (source.width - width) * 100}% ${y / (source.height - height) * 100}%`,
+          height: `${size}%`, bottom: `${lift}%`, rotate: `${angle}deg`,
+        }}></span>
+      </span>
+    );
+  })}
+</span>
+
+<style>
+  .wordmark { display: flex; width: 100%; aspect-ratio: 5.06; }
+  .key { position: relative; }
+  .key:nth-child(3), .key:nth-child(7) { margin-right: 1.1%; }
+  .glyph {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    transform-origin: center 85%;
+    filter: drop-shadow(.04em .1em .05em #38180070);
+  }
+</style>

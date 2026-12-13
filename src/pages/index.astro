@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import InteractiveElement from '../components/InteractiveElement.astro';
 import DeskNotes from '../components/DeskNotes.astro';
 import portrait from '../assets/PNGs/Person.png';
-import wordmark from '../assets/materials/title.png';
+import PatchworkName from '../components/PatchworkName.astro';
 import resume from '../assets/PNGs/Resume_doc.png';
 
 const root = import.meta.env.BASE_URL;
@@ -17,10 +17,17 @@ const root = import.meta.env.BASE_URL;
   <main>
     <div class="desk desk-home">
       <h1>
-        <Image src={wordmark} alt="Ms. Cici Qiao" loading="eager" quality={93} fetchpriority="high"
-          widths={[660, 1000, 1460, 1900, 2172]}
-          sizes="(max-aspect-ratio: 7/8) 92vw, (max-aspect-ratio: 5/4) 64vw, 55vw" />
-        <span>Elementary Teaching Portfolio</span>
+        <button class="name" type="button" disabled>
+          <PatchworkName />
+        </button>
+        <span class="subtitle">Elementary Teaching Portfolio</span>
+        <svg class="glints" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M23 1 Q25 20 44 22 Q27 26 25 45 Q19 27 3 25 Q21 19 23 1Z" />
+          <path d="M48 34 Q51 45 62 46 Q51 49 50 61 Q46 51 36 49 Q48 44 48 34Z" />
+        </svg>
+        <svg class="rays" viewBox="0 0 58 56" aria-hidden="true">
+          <path d="M5 24 Q8 15 6 5 M19 32 L30 19 30 26 45 11 M28 46 Q40 39 55 42" />
+        </svg>
       </h1>
       <a href="#about" class="portrait" aria-label="About me, Ms. Cici Qiao">
         <Image src={portrait} alt="" quality={94} loading="eager" fetchpriority="high" />
@@ -51,6 +58,11 @@ const root = import.meta.env.BASE_URL;
   </main>
 </Layout>
 
+<script>
+  import { patchwork } from '../scripts/patchwork';
+  patchwork(document.querySelector<HTMLButtonElement>('.name')!);
+</script>
+
 <style>
   main { overflow: clip; }
   .desk {
@@ -67,18 +79,54 @@ const root = import.meta.env.BASE_URL;
     top: 3.5%;
     left: 50%;
     translate: -50%;
-    width: min(55%, 88cqh);
+    width: min(56%, 90cqh);
     text-align: center;
     pointer-events: none;
   }
-  h1 img {
+  .name {
+    display: block;
+    position: relative;
+    pointer-events: auto;
+    touch-action: pan-y pinch-zoom;
     width: 100%;
-    margin: -6% 0 -5%;
     font-size: clamp(9px, 1.2cqw, 20px);
     filter: drop-shadow(.03em .1em .055em #391c0bb8)
       drop-shadow(.11em .22em .14em #431e0b9c) drop-shadow(.5em .6em .44em #52270969);
   }
-  h1 span {
+  .name:focus-visible { outline-offset: 1px; }
+  .glints, .rays {
+    position: absolute;
+    width: 8%;
+    filter: drop-shadow(0 1px .35px #fff9e5);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .glints { left: -10%; top: 33%; fill: #f6b831; stroke: #663417; stroke-width: 2.7; }
+  .glints path { transform-box: fill-box; transform-origin: center; animation: glint 3.6s ease-in-out infinite; }
+  .glints path + path { animation-delay: .32s; fill: #fff6d5; }
+  .rays {
+    right: -8%;
+    top: 6%;
+    fill: none;
+    stroke: #a73525;
+    stroke-width: 4;
+    transform-origin: left bottom;
+    animation: cheer 4.6s steps(2) infinite;
+  }
+  @keyframes glint {
+    0%, 37%, 100% { transform: rotate(-7deg) scale(.92); }
+    12% { transform: rotate(9deg) scale(1.18); }
+    22% { transform: scale(.74); }
+  }
+  @keyframes cheer {
+    0%, 18%, 100% { transform: none; }
+    5%, 14% { transform: rotate(-7deg) scale(1.12); }
+    9% { transform: rotate(3deg); }
+  }
+  @media (max-aspect-ratio: 7/8), (max-width: 720px) {
+    .glints, .rays { display: none; }
+  }
+  .subtitle {
     display: flex;
     justify-content: center;
     gap: .48em;
@@ -91,7 +139,7 @@ const root = import.meta.env.BASE_URL;
     text-shadow: 0 .045em .025em #fff5cc;
     transform: rotate(-1.25deg);
   }
-  h1 span::before, h1 span::after {
+  .subtitle::before, .subtitle::after {
     content: '';
     width: 2.55em;
     border-top: .07em dashed #a43326;
@@ -180,7 +228,9 @@ const root = import.meta.env.BASE_URL;
   /* Leave space for the portrait between the two lower patches on square screens. */
   @media (max-aspect-ratio: 5/4) {
     h1 { top: 5%; width: 64%; }
-    h1 span { font-size: 3.2cqw; }
+    .subtitle { font-size: 3.2cqw; }
+    .glints { top: 67%; left: -8%; width: 6.4%; }
+    .rays { top: 36%; width: 6%; right: -7%; }
     .notebook { top: 43%; left: 15%; width: min(20%, 24cqh); }
     .cv { top: 41%; left: 35%; width: 13.5%; }
     .book { top: 42%; left: 77%; width: 24%; }
@@ -192,7 +242,7 @@ const root = import.meta.env.BASE_URL;
   /* On portrait tablets the book and notebook sit above the other pieces. */
   @media (max-aspect-ratio: 7/8) {
     h1 { top: 7.5%; width: 68%; left: 51.8%; }
-    h1 span { font-size: 3.6cqw; }
+    .subtitle { font-size: 3.6cqw; }
     .notebook { top: 39%; left: 22%; width: 24%; }
     .book { top: 38.5%; left: 71%; width: min(31%, 25cqh); }
     .easel { top: 66%; left: 15%; width: 21%; }
@@ -203,8 +253,8 @@ const root = import.meta.env.BASE_URL;
   }
   @media (max-aspect-ratio: 2/3) {
     h1 { top: 8%; left: 50%; width: min(92%, 46cqh); }
-    h1 span { font-size: min(5.1cqw, 2.6cqh); margin-top: .23em; }
-    h1 span::before, h1 span::after { width: 1.4em; }
+    .subtitle { font-size: min(5.1cqw, 2.6cqh); margin-top: .23em; }
+    .subtitle::before, .subtitle::after { width: 1.4em; }
     .notebook { top: 36.5%; left: 25%; width: min(35%, 17cqh); }
     .book { top: 36%; left: 73%; width: min(43%, 21cqh); }
     .easel { top: 59%; left: 21%; width: min(31%, 16cqh); }
