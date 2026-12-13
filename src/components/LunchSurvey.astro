@@ -9,6 +9,8 @@
 </figure>
 
 <script>
+  import { burst, canMove, chime } from '../scripts/play';
+
   const survey = document.querySelector<HTMLElement>('.survey')!;
   const feedback = survey.querySelector('p')!;
   const choices = survey.querySelector<HTMLElement>('.choices')!;
@@ -22,6 +24,12 @@
       }
       const correct = option.value === '4';
       survey.classList.toggle('correct', correct);
+      chime(correct ? [0, 2, 3, 5] : [2, 1]);
+      if (correct) {
+        burst(option, 'star', 9, .5, 0);
+      } else if (canMove()) {
+        option.animate({ translate: ['0', '-4px', '4px', '-2px', '0'] }, { duration: 280 });
+      }
       feedback.textContent = correct ? answer : 'Try again. Start at five and count up to nine.';
     });
   }
@@ -50,7 +58,17 @@
     border-radius: 2px;
   }
   .vote:first-of-type span::after { content: ''; flex: 1 1 0; }
-  .correct .vote:first-of-type span::after { background-color: var(--accent); }
+  .correct .vote:first-of-type span::after {
+    background-color: var(--accent);
+    background-image: repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), #fffcf3 0 25%), var(--weave);
+    background-blend-mode: normal, multiply;
+    background-size: 100%, 190px;
+    animation: count-votes .8s steps(4, end);
+  }
+  @keyframes count-votes {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
   .choices { display: flex; gap: 8px; margin: 1.2em 0 .8em; }
   .choices button {
     --cloth: #fbd382;

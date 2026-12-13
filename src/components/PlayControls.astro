@@ -1,0 +1,125 @@
+---
+import { getImage } from 'astro:assets';
+import denim from '../assets/play/denim.png';
+const cloth = await getImage({ src: denim, width: 152, format: 'webp', quality: 92 });
+---
+<div class="switches" role="group" aria-label="Desk settings" hidden style={{'--switch': `url("${cloth.src}")`}}>
+  <button type="button" id="sound" aria-label="Sound" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 10h4l5-5v14l-5-5H3Z" fill="currentColor" />
+      <path class="on" d="M16 8Q20 12 16 16M19 4Q27 12 19 20"/>
+      <path class="off" d="m16 10 5 5m0-5-5 5"/>
+    </svg>
+  </button>
+  <button type="button" id="motion" aria-label="Pause motion">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="pause" d="M8 6v12M16 6v12" stroke-width="4" />
+      <path class="play" d="M7 5 19 12 7 19Z" fill="currentColor"/>
+    </svg>
+  </button>
+</div>
+
+<script>
+  import { canMove, chime, enableSound, mute, recall, reduced, remember } from '../scripts/play';
+
+  const switches = document.querySelector<HTMLElement>('.switches')!;
+  const sound = switches.querySelector('button')!;
+  const motion = switches.querySelector<HTMLButtonElement>('#motion')!;
+  const root = document.documentElement;
+  let paused = recall('paused') === 'true';
+  function setMotion() {
+    root.toggleAttribute('data-paused', paused);
+    motion.hidden = reduced.matches;
+    motion.title = canMove() ? 'Pause motion' : 'Resume motion';
+    motion.setAttribute('aria-label', motion.title);
+    if (!canMove()) document.getAnimations().forEach(animation => animation.cancel());
+    document.dispatchEvent(new Event('desk-motion'));
+  }
+  function setSound(enabled: boolean) {
+    root.dataset.sound = enabled ? 'on' : 'off';
+    sound.setAttribute('aria-pressed', String(enabled));
+    sound.title = enabled ? 'Mute sound' : 'Turn on sound';
+  }
+  setMotion();
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    paused = recall('paused') === 'true';
+    setMotion();
+    setSound(recall('sound') === 'on');
+  });
+  reduced.addEventListener('change', setMotion);
+  setSound(recall('sound') === 'on');
+  switches.hidden = false;
+  sound.hidden = !window.AudioContext;
+  motion.addEventListener('click', () => {
+    paused = !paused;
+    remember('paused', String(paused));
+    setMotion();
+  });
+  sound.addEventListener('click', () => {
+    const enabled = root.dataset.sound !== 'on';
+    setSound(enabled);
+    remember('sound', root.dataset.sound!);
+    if (enabled) {
+      enableSound();
+      chime([0, 2, 4]);
+    } else mute();
+  });
+
+  function wakeAudio() {
+    if (root.dataset.sound === 'on') enableSound();
+  }
+  document.addEventListener('pointerdown', wakeAudio, { passive: true });
+  document.addEventListener('keydown', wakeAudio);
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest('.fastener')) chime([2, 0], .065);
+    else if (event.target.closest('.button:not(.choices button), .sheet[data-side="front"], .zoom, #zoom')) chime([3]);
+  });
+</script>
+
+<style>
+  .switches {
+    position: absolute;
+    z-index: 6;
+    top: clamp(10px, 2.6svh, 32px);
+    right: clamp(12px, 2.2vw, 40px);
+    display: flex;
+    gap: clamp(6px, .75vw, 14px);
+    rotate: 3deg;
+  }
+  button {
+    width: clamp(44px, 3.65vw, 60px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--switch) no-repeat center / contain;
+    color: #fff5d9;
+    filter: drop-shadow(1px 2px 1px #361701aa) drop-shadow(3px 4px 4px #31180970);
+    transition: transform .24s var(--ease);
+  }
+  button:hover { transform: translateY(-2px) rotate(-6deg); }
+  button:active { transform: translateY(2px) scale(.93); }
+  button:focus-visible { outline: 3px solid #fff8df; outline-offset: 1px; }
+  svg {
+    width: 54%;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 1px #221000);
+  }
+  [aria-pressed="true"] .off, [aria-pressed="false"] .on,
+  :global(html[data-paused]) .pause, :global(html:not([data-paused])) .play { display: none; }
+  @media (max-aspect-ratio: 7/8) {
+    :global(body:has(.desk-home)) .switches { left: 50%; top: 1.1svh; right: auto; translate: -50% 0; rotate: 0deg; }
+  }
+  @media (max-width: 600px) {
+    .switches { top: 12px; right: 9px; gap: 3px; }
+  }
+  @media (max-height: 600px) and (max-aspect-ratio: 7/8) {
+    :global(body:has(.desk-home)) .switches { top: 3px; }
+  }
+</style>

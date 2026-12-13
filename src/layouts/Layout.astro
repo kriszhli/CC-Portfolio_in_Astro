@@ -1,6 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import '../styles/global.css';
+import PlayControls from '../components/PlayControls.astro';
 import Resume from '../components/Resume.astro';
 import wordmark from '../assets/materials/title.png';
 import desk from '../assets/materials/desk.png';
@@ -65,6 +66,7 @@ const [mat, mobileMat, cotton, grain, strip, label, button, letter] = await Prom
       </header>
     )}
     <slot />
+    <PlayControls />
     {home && <Resume />}
   </body>
 </html>
@@ -84,7 +86,7 @@ const [mat, mobileMat, cotton, grain, strip, label, button, letter] = await Prom
   .button { --cloth: var(--denim); transform: rotate(-2deg); }
   .home-link:hover .button { transform: rotate(-4deg) translateY(-1px); }
   @media (max-width: 540px) {
-    .home-link { flex-direction: column-reverse; gap: 4px; }
+    header { justify-items: start; padding-left: max(12px, 13vw - 25px); }
     .home-link img { display: none; }
   }
 </style>

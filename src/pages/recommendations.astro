@@ -170,6 +170,8 @@ const pages = groups.flatMap(group => group.letters.flatMap((letter, index) =>
 </Layout>
 
 <script>
+  import { canMove, chime } from '../scripts/play';
+
   const reader = document.querySelector<HTMLElement>('.letters')!;
   const dialog = reader.querySelector('dialog')!;
   const pan = dialog.querySelector<HTMLElement>('.pan')!;
@@ -206,7 +208,17 @@ const pages = groups.flatMap(group => group.letters.flatMap((letter, index) =>
     if (sheetFocused) collection[current].focus({ preventScroll: true });
 
     const { author, excerpt, position } = collection[current].dataset;
-    reader.querySelector('blockquote')!.textContent = `“${excerpt}”`;
+    const quote = reader.querySelector('blockquote')!;
+    quote.textContent = `“${excerpt}”`;
+    if (reader.classList.contains('ready')) {
+      chime([1 + current]);
+      if (!dialog.open && canMove()) {
+        quote.animate([
+          { opacity: .15, translate: '0 6px', rotate: '-1deg' },
+          { opacity: 1, translate: '0 0', rotate: '0deg' },
+        ], { duration: 380, easing: 'ease-out' });
+      }
+    }
     reader.querySelector('figcaption')!.textContent = author!;
     reader.querySelectorAll('.controls span').forEach(el => el.textContent = position!);
     if (dialog.open) loadScan();

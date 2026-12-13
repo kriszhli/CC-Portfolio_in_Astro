@@ -93,6 +93,7 @@ import InteractiveElement from '../components/InteractiveElement.astro';
 </Layout>
 
 <script>
+  import { burst, canMove, chime } from '../scripts/play';
   import type { PDFDocumentLoadingTask } from 'pdfjs-dist';
   import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
@@ -189,6 +190,17 @@ import InteractiveElement from '../components/InteractiveElement.astro';
     tab.addEventListener('click', () => {
       history.replaceState(history.state, '', `#${panel.id}`);
       select(index);
+      chime([[0, 2], [2, 4], [3, 3, 5]][index]);
+      if (!canMove()) return;
+      // Rock the cookie jar, pop the lunchbox up and march the shoes.
+      const artwork = tab.querySelector('img')!;
+      const motions = [
+        { rotate: ['0deg', '-14deg', '9deg', '-6deg', '0deg'] },
+        { translate: ['0', '0 4%', '0 -18%', '0 2%', '0'], scale: ['1', '1 .9', '1 1.06', '1 .97', '1'] },
+        { translate: ['0', '-4% -12%', '0', '4% -12%', '0'], rotate: ['0deg', '-10deg', '0deg', '10deg', '0deg'] },
+      ];
+      artwork.animate(motions[index], { duration: 520, easing: 'ease-in-out' });
+      burst(tab, index === 0 ? 'star' : 'gleam', 5, .5, .25);
     });
     tab.addEventListener('keydown', event => {
       let next: number;
@@ -326,6 +338,7 @@ import InteractiveElement from '../components/InteractiveElement.astro';
   }
   .subjects { gap: clamp(8px, 1vw, 20px); }
   .subjects button {
+    position: relative;
     --label: #f3dcb1;
     --thread: #8c522897;
     flex: 1 1 0;

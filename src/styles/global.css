@@ -11,6 +11,14 @@
   font-display: swap;
 }
 
+/* Include the tone marks in pinyin even on devices without a Chinese font. */
+@font-face {
+  font-family: 'Nunito';
+  src: url('@fontsource-variable/nunito/files/nunito-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Kalam';
   src: url('@fontsource/kalam/files/kalam-latin-400-normal.woff2') format('woff2');
@@ -19,6 +27,7 @@
 }
 
 :root {
+  --han: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "Noto Serif CJK SC", serif;
   --paper: #fffcf3;
   --ink: #462e24;
   --accent: #8c352c;
@@ -194,4 +203,9 @@ dialog::backdrop { background: rgb(40 23 12 / .61); backdrop-filter: blur(3px); 
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+html[data-paused] *, html[data-paused] *::before, html[data-paused] *::after {
+  animation: none !important;
+  transition: none !important;
 }
