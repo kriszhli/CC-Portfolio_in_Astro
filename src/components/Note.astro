@@ -1,0 +1,128 @@
+---
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<dialog data-note id={id} aria-labelledby={`${id}-heading`}>
+  <article>
+    <span class="leaf" aria-hidden="true"></span>
+    <span class="tape" aria-hidden="true"></span>
+    <h2 id={`${id}-heading`} tabindex="-1" autofocus>{title}</h2>
+    <a class="close fastener" href="#top" aria-label="Close note" title="Close note"></a>
+    <slot />
+  </article>
+</dialog>
+
+<style>
+  dialog {
+    width: min(720px, 100vw);
+    padding: 30px 20px 24px;
+    max-height: 100dvh;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #eed9b388 transparent;
+  }
+  dialog:focus-visible, h2:focus { outline: none; }
+  article {
+    --hole: 5.6px;
+    --rule-offset: 3.35;
+    --rule: clamp(1.8rem, 1.5rem + .5vw, 2rem);
+    --margin: 11.25%;
+    position: relative;
+    isolation: isolate;
+    padding: calc(2 * var(--rule)) 8% calc(2.25 * var(--rule)) 14%;
+    font: 400 clamp(1.16rem, 1rem + .3vw, 1.275rem)/var(--rule) Kalam, var(--hand);
+    color: #223a51;
+    transform: rotate(-1.1deg);
+  }
+  #about article, #credentials article { transform: rotate(.9deg); }
+  /* Only the sheet is punched. Its shadow follows both the real paper
+     edges and the openings, leaving the desk visible through each one. */
+  .leaf {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    filter: drop-shadow(.5px 1px .6px #37180488)
+      drop-shadow(2px 4px 2px #32180455) drop-shadow(7px 12px 9px #28170954);
+    pointer-events: none;
+  }
+  .leaf::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    --punch: radial-gradient(circle at 6.3% 50%, transparent calc(var(--hole) - .5px), black calc(var(--hole) + .5px));
+    mask: var(--stationery) center / 100% 100% no-repeat, var(--punch) 0 0 / 100% calc(100% / 3) repeat-y;
+    mask-composite: intersect;
+    background:
+      radial-gradient(circle at 6.3% calc(50% + .6px), #896f515c var(--hole), #fffdf8 calc(var(--hole) + .8px), transparent calc(var(--hole) + 1.6px)) 0 0 / 100% calc(100% / 3) repeat-y,
+      linear-gradient(to right, transparent calc(var(--margin) - 1px), #b0474766 calc(var(--margin) - .5px) var(--margin), transparent calc(var(--margin) + .5px)),
+      repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), #507ba53b calc(var(--rule) - 1px) var(--rule))
+        0 calc(var(--rule) * var(--rule-offset)) / 100% 100% no-repeat,
+      var(--stationery) center / 100% 100% no-repeat;
+    filter: brightness(1.035);
+  }
+  .tape {
+    position: absolute;
+    width: 29%;
+    aspect-ratio: 3;
+    top: 1.8%;
+    left: 49%;
+    transform: translate(-50%, -50%) rotate(-4deg);
+    background: var(--tape) center / contain no-repeat;
+    filter: saturate(.75) drop-shadow(0 1px .75px #43271665);
+    opacity: .85;
+    pointer-events: none;
+  }
+  .close {
+    position: absolute;
+    top: 3.3%;
+    right: 4.5%;
+    width: 54px;
+    height: 54px;
+    rotate: 3deg;
+  }
+  h2 {
+    position: relative;
+    width: fit-content;
+    font-size: clamp(2.3rem, 8vw, 3.15rem);
+    line-height: calc(2 * var(--rule));
+    margin-bottom: calc(var(--rule) * .48);
+    transform: rotate(-.75deg);
+    color: #923229;
+  }
+  h2::after {
+    content: '';
+    position: absolute;
+    left: 3%;
+    width: 94%;
+    bottom: -.045em;
+    height: .12em;
+    border-top: 2px solid;
+    border-radius: 50%;
+    transform: rotate(-.5deg);
+    opacity: .79;
+  }
+  article :global(p) { margin-bottom: var(--rule); }
+  article :global(.ribbon) { vertical-align: middle; }
+  @media (max-width: 520px) {
+    dialog { padding: 14px 4px 12px; }
+    article {
+      --hole: 4px;
+      --rule-offset: 3.85;
+      --rule: 1.65rem;
+      --margin: 11.7%;
+      font-size: 1.1rem;
+      padding: calc(var(--rule) * 2.5) 7% calc(var(--rule) * 2.4) 14%;
+    }
+    article, #about article, #credentials article { transform: rotate(-.55deg); }
+    .tape { width: 44%; }
+    .close { width: 46px; height: 46px; top: 2.8%; }
+    #philosophy h2, #activity h2 { font-size: 8.2vw; }
+  }
+  dialog:target:not([data-ready]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    box-shadow: 0 0 0 100vmax #20170dd4;
+  }
+</style>

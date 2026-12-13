@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import Note from './Note.astro';
+import LunchSurvey from './LunchSurvey.astro';
+import resume from '../assets/PNGs/Resume_doc.png';
+import lunch from '../assets/lessons/lunch.png';
+const plans = `${import.meta.env.BASE_URL}/lesson-plan/`;
+---
+<Note id="about" title="Hi, I’m Cici!">
+  <p>I spent eleven weeks student teaching in a second-grade classroom at Helen C. Peirce School of International Studies in Chicago.</p>
+  <p>In Shanghai, I taught English through picture books to children ages six to twelve. In Santa Barbara, I worked with multilingual children at the Orfalea Family Children’s Center.</p>
+  <p>I speak English and Mandarin. I studied communication and language, culture, and society at UC Santa Barbara and elementary teaching at Northwestern.</p>
+  <a class="button ribbon" data-resume href={resume.src}>View résumé</a>
+</Note>
+
+<Note id="philosophy" title="Teaching philosophy">
+  <p>I like to start with a question every child can answer. “What’s your favorite school lunch?” gives everyone a vote and gives us a reason to learn how to read a graph.</p>
+  <p>I give children different ways to share what they know. In social studies, we read about marches. Then the children choose something they’d like to change at school and draw a route for a march of their own.</p>
+  <p>I listen to how children explain their choices. That helps me decide what we’ll work on next.</p>
+  <a class="button ribbon" href={plans}>See the lessons</a>
+</Note>
+
+<Note id="credentials" title="Credentials">
+  <p><strong>Northwestern University</strong><br />MS in Education in Elementary Teaching<br />September 2024 – June 2026</p>
+  <p><strong>University of California, Santa Barbara</strong><br />BA in Communication and BA in Language, Culture, and Society<br />January 2021 – December 2023</p>
+  <p><strong>Illinois elementary teaching license with ESL endorsement</strong><br />In progress as of my latest résumé.</p>
+  <a class="button ribbon" data-resume href={resume.src}>View résumé</a>
+</Note>
+
+<Note id="activity" title="Favorite school lunch">
+  <Image src={lunch} alt="" width={180} />
+  <LunchSurvey />
+  <a href={`${plans}#math`} class="button ribbon">Back to math</a>
+</Note>
+
+<script>
+  // Keep the bookmarks from the previous single-page portfolio working.
+  const base = import.meta.env.BASE_URL;
+  const redirects: Record<string, string> = {
+    '#lessons': 'lesson-plan/', '#letters': 'recommendations/',
+    '#reading': 'lesson-plan/#reading', '#math': 'lesson-plan/#math',
+    '#social-studies': 'lesson-plan/#social-studies',
+  };
+  const notes = document.querySelectorAll<HTMLDialogElement>('[data-note]');
+  function followBookmark() {
+    if (Object.hasOwn(redirects, location.hash)) {
+      location.replace(`${base}/${redirects[location.hash]}`);
+      return;
+    }
+    for (const note of notes) {
+      if (location.hash === '#' + note.id) {
+        if (!note.open) note.showModal();
+      } else if (note.open) note.close();
+    }
+  }
+  for (const note of notes) {
+    note.dataset.ready = '';
+    const opener = document.querySelector<HTMLAnchorElement>(`a[href="#${note.id}"]`);
+    opener?.setAttribute('aria-haspopup', 'dialog');
+    opener?.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      history.pushState({ deskNote: note.id }, '', opener.hash);
+      note.showModal();
+    });
+    note.querySelector('.close')!.addEventListener('click', event => {
+      event.preventDefault();
+      note.close();
+    });
+    note.addEventListener('click', event => {
+      if (event.target === note) note.close();
+    });
+    note.addEventListener('close', () => {
+      if (location.hash === '#' + note.id) {
+        if (history.state?.deskNote === note.id) history.back();
+        else history.replaceState(null, '', location.pathname + location.search);
+      }
+      if (!document.querySelector('dialog[open]')) opener?.focus({ preventScroll: true });
+    });
+  }
+  window.addEventListener('hashchange', followBookmark);
+  followBookmark();
+</script>
+
+<style>
+  strong { font-weight: 400; color: var(--accent); }
+  img {
+    width: clamp(74px, 10vw, 96px);
+    margin: 0 auto;
+    filter: drop-shadow(2px 4px 3px #48260775);
+    transform: rotate(6deg);
+  }
+</style>

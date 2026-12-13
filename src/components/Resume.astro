@@ -1,0 +1,79 @@
+---
+import resume from '../assets/PNGs/Resume_doc.png';
+---
+<dialog id="resume" aria-label="Ms. Cici Qiao’s résumé">
+  <div class="tools">
+    <a href={resume.src} class="button ribbon" download="Cici-Qiao-Resume.png">Download</a>
+    <button type="button" class="button" aria-controls="resume-page">Zoom in</button>
+    <form method="dialog"><button class="fastener" autofocus aria-label="Close résumé" title="Close résumé"></button></form>
+  </div>
+  <div id="resume-page" role="region" aria-label="Résumé" tabindex="0">
+    <img width={resume.width} height={resume.height} alt="Ke (Cici) Qiao’s résumé, including education, teaching experience and skills" loading="lazy" src={resume.src} />
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#resume')!;
+  const page = document.querySelector<HTMLElement>('#resume-page')!;
+  const zoom = dialog.querySelector<HTMLButtonElement>('[aria-controls="resume-page"]')!;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-resume]')) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      dialog.showModal();
+      page.classList.remove('enlarged');
+      page.scrollTo(0, 0);
+      zoom.textContent = 'Zoom in';
+    });
+  }
+  zoom.addEventListener('click', () => {
+    const position = page.scrollTop / page.scrollHeight;
+    zoom.textContent = page.classList.toggle('enlarged') ? 'Fit page' : 'Zoom in';
+    page.scrollTo(0, position * page.scrollHeight);
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  dialog {
+    width: min(890px, 100vw);
+    max-height: 98dvh;
+    padding: clamp(18px, 3dvh, 32px) min(4.5vw, 42px) clamp(22px, 4dvh, 44px);
+    overflow: visible;
+    isolation: isolate;
+  }
+  dialog::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--stationery) center / 100% 100% no-repeat;
+    filter: drop-shadow(2px 4px 3px #1f0c0480) drop-shadow(9px 17px 22px #1f0c0480);
+    pointer-events: none;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1vw, 18px);
+    margin-bottom: 10px;
+  }
+  .button {
+    padding-inline: clamp(12px, 1.5vw, 22px);
+    font-size: clamp(.9rem, 1.2vw, 1.0625rem);
+  }
+  a { margin-right: auto; }
+  [aria-controls] { --cloth: var(--denim); }
+  #resume-page {
+    max-height: calc(90dvh - 70px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: #8f7964 transparent;
+    scrollbar-width: thin;
+    mix-blend-mode: multiply;
+  }
+  img { width: 100%; max-width: none; }
+  .enlarged img { width: max(165%, 920px); }
+</style>

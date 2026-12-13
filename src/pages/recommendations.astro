@@ -1,811 +1,704 @@
 ---
-// Professional LORs
-import LOR_1 from '../assets/PNGs/LOR_1.png';
-import LOR_2_1 from '../assets/PNGs/LOR_2.1.png';
-import LOR_2_2 from '../assets/PNGs/LOR_2.2.png';
-import LOR_3 from '../assets/PNGs/LOR_3.png';
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import stationery from '../assets/PNGs/Rec_Hover.png';
+import student1 from '../assets/PNGs/LOR_Stu_1.png';
+import student2 from '../assets/PNGs/LOR_Stu_2.png';
+import student3 from '../assets/PNGs/LOR_Stu_3.png';
+import teacher from '../assets/PNGs/LOR_1.png';
+import instructor1 from '../assets/PNGs/LOR_2.1.png';
+import instructor2 from '../assets/PNGs/LOR_2.2.png';
+import professor from '../assets/PNGs/LOR_3.png';
 
-// Student LORs
-import LOR_Stu_1 from '../assets/PNGs/LOR_Stu_1.png';
-import LOR_Stu_2 from '../assets/PNGs/LOR_Stu_2.png';
-import LOR_Stu_3 from '../assets/PNGs/LOR_Stu_3.png';
+const groups = [
+  {
+    id: 'students',
+    label: 'Students',
+    letters: [
+      {
+        author: 'Student',
+        pages: [student1],
+        excerpt: 'She is very kind and helps a lot and she tries to make stuff fun so people can enjoy it a lot.',
+      },
+      {
+        author: 'Student',
+        pages: [student2],
+        excerpt: 'She teaches clearly.',
+      },
+      {
+        author: 'Student',
+        pages: [student3],
+        excerpt: 'I like when she teaches.',
+      },
+    ],
+  },
+  {
+    id: 'professional',
+    label: 'Professional',
+    letters: [
+      {
+        author: 'Second grade teacher, Peirce Elementary School',
+        pages: [teacher],
+        excerpt: 'One of Cici’s most admirable qualities is her ability to strike a balance between empathy and accountability.',
+      },
+      {
+        author: 'Field instructor, Northwestern University',
+        pages: [instructor1, instructor2],
+        excerpt: 'She helped change the fabric of the second-grade classroom, creating an environment in which students experienced success and developed a genuine love for learning.',
+        continuation: 'I hold Ke Qiao in the highest regard for her compassion, depth of character, and intense motivation.',
+      },
+      {
+        author: 'Instructor, Northwestern University',
+        pages: [professor],
+        excerpt: 'She has a lovely way of interacting with her students.',
+      },
+    ],
+  },
+];
 
-const profSrcs = [LOR_1.src, LOR_2_1.src, LOR_2_2.src, LOR_3.src];
-const stuSrcs  = [LOR_Stu_1.src, LOR_Stu_2.src, LOR_Stu_3.src];
+const pages = groups.flatMap(group => group.letters.flatMap((letter, index) =>
+  letter.pages.map((image, page) => {
+    const part = letter.pages.length > 1 ? `, page ${page + 1} of ${letter.pages.length}` : '';
+    return {
+      author: letter.author, image, group: group.id,
+      excerpt: page > 0 && 'continuation' in letter ? letter.continuation : letter.excerpt,
+      position: `Letter ${index + 1} of ${group.letters.length}${part}`,
+    };
+  })
+));
 ---
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}/favicon.png`} />
-  <title>Recommendations | Ms. Cici Qiao</title>
-  <meta name="description" content="Letters of Recommendation for Ms. Cici Qiao" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!--
-    ALL styles live here in <head> as a raw <style> tag (no Astro scoping).
-    Using is:global ensures Astro strips its hash-based scoping so that:
-      • dynamically injected elements (lor-img, pos-* etc.) get these rules
-      • the mag-overlay (position:fixed) works without overflow clipping
-  -->
-  <style is:global>
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html {
-      font-family: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #faf9f6; /* Matching the overall clean theme */
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── Theme variables (student = pink, professional = dark blue) ── */
-    body {
-      --accent: #f4acb7;
-      --accent-deep: #e38ba0;
-      --accent-glow: rgba(244,172,183,0.25);
-      --accent-glass: rgba(244,172,183,0.15);
-      --accent-glass-border: rgba(244,172,183,0.35);
-      --accent-muted: #a48c8c;
-
-      width: 100vw;
-      height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 0 16px;
-      position: relative;
-      transition: --accent 0.5s, --accent-deep 0.5s;
-    }
-
-    body.theme-prof {
-      --accent: #3949ab;
-      --accent-deep: #1a237e;
-      --accent-glow: rgba(57,73,171,0.2);
-      --accent-glass: rgba(57,73,171,0.12);
-      --accent-glass-border: rgba(57,73,171,0.3);
-      --accent-muted: #7986a8;
-    }
-
-    /* (The ambient glow is now attached behind the toggle) */
-
-    /* ── Back button (icon only) ──────────────── */
-    .back-btn {
-      position: fixed;
-      top: 24px;
-      left: 24px;
-      z-index: 100;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: var(--accent-deep);
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.75);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255,255,255,0.5);
-      box-shadow:
-        0 4px 16px rgba(0,0,0,0.10),
-        0 1px 3px rgba(0,0,0,0.08),
-        inset 0 1px 0 rgba(255,255,255,0.6);
-      transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-    .back-btn:hover {
-      transform: translateX(-3px) scale(1.05);
-      background: rgba(255,255,255,0.95);
-      box-shadow:
-        0 8px 28px rgba(0,0,0,0.14),
-        0 2px 6px rgba(0,0,0,0.10),
-        inset 0 1px 0 rgba(255,255,255,0.8);
-    }
-    .back-btn:active { transform: scale(0.92); }
-
-    /* ── Page layout ─────────────────────────── */
-    .page-layout {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 40px;
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .left-col {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-    }
-
-    .toggle-glow {
-      position: absolute;
-      /* Center behind toggle */
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      width: 60vw; height: 60vw;
-      max-width: 800px;
-      max-height: 800px;
-      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
-      z-index: -1;
-      pointer-events: none;
-      transition: background 0.6s ease;
-    }
-
-    .center-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 32px;
-      width: 100%;
-    }
-
-    .right-col {
-      display: none;
-    }
-
-    /* Desktop layout */
-    @media (min-width: 1024px) {
-      body {
-        --closed-viewer-width: min(calc(100vw - 32px), calc(65vh * (52 / 68)), 520px);
-        --open-viewer-width: min(68vw, calc(100vw - 460px), 980px);
-        --side-gap: clamp(64px, 8vw, 140px);
-        --toggle-width: 160px;
-        --mag-width: 58px;
-        --side-shift: calc((var(--open-viewer-width) - var(--closed-viewer-width)) / 2);
-      }
-
-      .page-layout {
-        display: flex;
-        justify-content: center;
-        width: 100%;
-        max-width: none;
-      }
-      .left-col {
-        position: fixed;
-        top: 50%;
-        left: calc(50vw - (var(--closed-viewer-width) / 2) - var(--side-gap) - (var(--toggle-width) / 2));
-        justify-content: center;
-        transform: translate3d(0, -50%, 0);
-        transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-        will-change: transform;
-      }
-      .center-col {
-        width: var(--closed-viewer-width);
-        position: relative;
-        display: grid;
-        grid-template-rows: auto auto;
-        justify-items: center;
-        transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-      }
-      .right-col {
-        position: fixed;
-        top: 50%;
-        right: calc(50vw - (var(--closed-viewer-width) / 2) - var(--side-gap) - (var(--mag-width) / 2));
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transform: translate3d(0, -50%, 0);
-        transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-        will-change: transform;
-      }
-      body.viewer-open .center-col {
-        width: var(--open-viewer-width);
-      }
-      body.viewer-open .left-col {
-        transform: translate3d(calc(var(--side-shift) * -1), -50%, 0);
-      }
-      body.viewer-open .right-col {
-        transform: translate3d(var(--side-shift), -50%, 0);
-      }
-    }
-
-    /* ── Stack container ─────────────────────── */
-    .stack-area {
-      position: relative;
-      /* Constrain by width or dynamically by height, whichever is smaller */
-      width: min(calc(100vw - 32px), calc(65vh * (52 / 68)));
-      max-width: 520px;
-      aspect-ratio: 52 / 68;
-      height: auto;
-      flex-shrink: 0;
-      perspective: 1200px; /* Enhanced depth */
-      cursor: pointer; /* Indicates it's clickable */
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .letter-viewer { display: none; }
-
-    .viewer-inner {
-      width: 100%;
-      height: 100%;
-      overflow-y: auto;
-      overflow-x: hidden;
-      background: #faf9f6;
-      border-radius: 6px;
-      scrollbar-width: thin;
-      scrollbar-color: #999 transparent;
-    }
-
-    .viewer-img {
-      display: block;
-      width: 100%;
-      height: auto;
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-
-    .magnify-btn {
-      width: 58px;
-      height: 58px;
-      border: 1px solid var(--accent-glass-border);
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.72);
-      color: var(--accent-deep);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow:
-        0 10px 28px rgba(0,0,0,0.12),
-        0 2px 7px rgba(0,0,0,0.08),
-        inset 0 1px 0 rgba(255,255,255,0.75);
-      transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1),
-                  background 0.3s ease,
-                  border-color 0.4s ease,
-                  color 0.4s ease,
-                  box-shadow 0.3s ease;
-    }
-
-    .magnify-btn:hover {
-      transform: scale(1.06);
-      background: rgba(255,255,255,0.94);
-      box-shadow:
-        0 14px 34px rgba(0,0,0,0.16),
-        0 3px 10px rgba(0,0,0,0.10),
-        inset 0 1px 0 rgba(255,255,255,0.85);
-    }
-
-    .magnify-btn:active { transform: scale(0.94); }
-    .magnify-btn svg {
-      width: 26px;
-      height: 26px;
-      position: absolute;
-      transition: opacity 0.32s ease, transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    .magnify-open-icon { opacity: 1; transform: scale(1) rotate(0deg); }
-    .magnify-close-icon { opacity: 0; transform: scale(0.72) rotate(-45deg); }
-
-    @media (min-width: 1024px) {
-      .stack-area {
-        grid-row: 1;
-        grid-column: 1;
-        transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
-      }
-
-      .letter-viewer {
-        display: block;
-        grid-row: 1;
-        grid-column: 1;
-        width: var(--closed-viewer-width);
-        max-width: 980px;
-        height: min(65vh, 680px);
-        background: var(--accent-glass);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 6px solid var(--accent-glass-border);
-        border-radius: 12px;
-        box-shadow:
-          0 8px 24px rgba(0,0,0,0.10),
-          0 2px 6px rgba(0,0,0,0.06),
-          inset 0 2px 4px rgba(255,255,255,0.3),
-          inset 0 -1px 2px rgba(0,0,0,0.04),
-          0 0 0 1px rgba(255,255,255,0.08);
-        opacity: 0;
-        visibility: hidden;
-        transform: scale(0.94);
-        transform-origin: center center;
-        pointer-events: none;
-        transition: opacity 0.5s ease,
-                    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-                    border-color 0.4s ease,
-                    width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-                    visibility 0s linear 0.5s;
-      }
-
-      .controls {
-        grid-row: 2;
-        grid-column: 1;
-        transition: opacity 0.4s ease, box-shadow 0.3s ease;
-      }
-
-      body.viewer-open .stack-area {
-        opacity: 0;
-        transform: scale(0.94);
-        pointer-events: none;
-      }
-
-      body.viewer-open .letter-viewer {
-        width: 100%;
-        opacity: 1;
-        visibility: visible;
-        transform: scale(1);
-        pointer-events: auto;
-        transition-delay: 0s;
-      }
-
-      body.viewer-open .magnify-open-icon { opacity: 0; transform: scale(0.72) rotate(45deg); }
-      body.viewer-open .magnify-close-icon { opacity: 1; transform: scale(1) rotate(0deg); }
-    }
-
-    /* lor-img: JS-injected images. */
-    .lor-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border-radius: 8px;
-      background: white;
-      filter: drop-shadow(0 16px 32px rgba(0,0,0,0.28));
-      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
-                  opacity 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
-                  filter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-      will-change: transform, opacity, filter;
-      border: 1px solid rgba(0,0,0,0.06);
-    }
-
-    /* Active card on top */
-    .fan-active {
-      z-index: 10;
-      transform: rotate(0deg) translate(0, 0) scale(1);
-      opacity: 1;
-      pointer-events: auto;
-      filter: drop-shadow(0 24px 48px rgba(0,0,0,0.35));
-    }
-
-    /* Pages BEFORE current: peek out from the LEFT */
-    .fan-left-1 { z-index:9;  transform: rotate(-4deg)   translate(-6%, 1%)   scale(0.97); opacity:0.85; pointer-events:none; filter: drop-shadow(0 14px 28px rgba(0,0,0,0.25)); }
-    .fan-left-2 { z-index:8;  transform: rotate(-7.5deg) translate(-11%, 2%)  scale(0.93); opacity:0.65; pointer-events:none; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.22)); }
-    .fan-left-3 { z-index:7;  transform: rotate(-11deg)  translate(-16%, 3%)  scale(0.89); opacity:0.45; pointer-events:none; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.18)); }
-
-    /* Pages AFTER current: peek out from the RIGHT */
-    .fan-right-1 { z-index:9;  transform: rotate(4deg)   translate(6%, 1%)   scale(0.97); opacity:0.85; pointer-events:none; filter: drop-shadow(0 14px 28px rgba(0,0,0,0.25)); }
-    .fan-right-2 { z-index:8;  transform: rotate(7.5deg) translate(11%, 2%)  scale(0.93); opacity:0.65; pointer-events:none; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.22)); }
-    .fan-right-3 { z-index:7;  transform: rotate(11deg)  translate(16%, 3%)  scale(0.89); opacity:0.45; pointer-events:none; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.18)); }
-
-    /* Too far away — hidden */
-    .fan-hidden { z-index:0; transform: translateY(20px) scale(0.85); opacity:0; pointer-events:none; }
-
-    /* ── Arrow controls ──────────────────────── */
-    .controls {
-      display: flex;
-      justify-content: space-between;
-      width: min(80vw, 320px);
-      align-items: center;
-      background: rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 10px 24px;
-      border-radius: 40px;
-      border: 1px solid rgba(255,255,255,0.7);
-      box-shadow:
-        0 8px 28px rgba(0,0,0,0.10),
-        0 2px 6px rgba(0,0,0,0.06),
-        inset 0 1px 0 rgba(255,255,255,0.7);
-      transition: box-shadow 0.3s ease;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .counter {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--accent-deep);
-      font-variant-numeric: tabular-nums;
-      min-width: 4ch;
-      text-align: center;
-      letter-spacing: 0.5px;
-      transition: color 0.4s ease;
-    }
-
-    .arrow {
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      color: var(--accent);
-      transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-    .arrow:hover {
-      transform: scale(1.15);
-      color: var(--accent-deep);
-    }
-    .arrow:active { transform: scale(0.92); }
-    .arrow svg  { width: 28px; height: 28px; }
-
-    /* ── Vertical toggle (thick slider) ────────── */
-    .toggle-wrap {
-      position: relative;
-      width: 160px;
-      height: 130px;
-      background: var(--accent-glass);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--accent-glass-border);
-      border-radius: 32px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      box-shadow:
-        0 8px 24px rgba(0,0,0,0.10),
-        0 2px 6px rgba(0,0,0,0.06),
-        inset 0 2px 4px rgba(255,255,255,0.3),
-        inset 0 -1px 2px rgba(0,0,0,0.04);
-      user-select: none;
-      overflow: hidden;
-      transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
-    }
-    .toggle-wrap:hover {
-      box-shadow:
-        0 10px 32px rgba(0,0,0,0.14),
-        0 3px 8px rgba(0,0,0,0.08),
-        inset 0 2px 4px rgba(255,255,255,0.3);
-    }
-
-    .toggle-knob {
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      width: auto;
-      height: 55px;
-      background: #fff;
-      border-radius: 26px;
-      box-shadow:
-        0 4px 14px rgba(0,0,0,0.12),
-        0 1px 3px rgba(0,0,0,0.08),
-        inset 0 1px 0 rgba(255,255,255,0.9);
-      transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-      z-index: 1;
-    }
-
-    .toggle-lbl {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      pointer-events: none;
-      z-index: 2;
-      transition: color 0.4s ease;
-      width: 100%;
-    }
-
-    /* Professional active → knob at top */
-    .toggle-wrap.prof .toggle-knob         { transform: translateY(6px); }
-    .toggle-wrap.prof .toggle-lbl.lbl-prof { color: var(--accent-deep); }
-    .toggle-wrap.prof .toggle-lbl.lbl-stu  { color: var(--accent-muted); }
-
-    /* Student active → knob at bottom */
-    .toggle-wrap.stu .toggle-knob          { transform: translateY(calc(130px - 55px - 6px)); }
-    .toggle-wrap.stu .toggle-lbl.lbl-prof  { color: var(--accent-muted); }
-    .toggle-wrap.stu .toggle-lbl.lbl-stu   { color: var(--accent-deep); }
-
-    /* Responsive: mobile toggle goes horizontal, page tighter */
-    @media (max-width: 1023px) {
-      .page-layout { gap: 16px; margin-top: 24px; } /* Space for back button */
-      .page-layout { gap: 20px; }
-      .center-col { gap: 18px; }
-      .back-btn { top: 14px; left: 14px; width: 42px; height: 42px; }
-
-      /* Flip toggle to horizontal */
-      .toggle-wrap {
-        width: 260px;
-        height: 56px;
-        flex-direction: row;
-        border-radius: 28px;
-      }
-      .toggle-knob {
-        top: 5px;
-        bottom: 5px;
-        left: 5px;
-        right: auto;
-        width: 125px;
-        height: auto;
-        border-radius: 24px;
-      }
-      /* Professional active → knob on left */
-      .toggle-wrap.prof .toggle-knob { transform: translateX(0) translateY(0); }
-      /* Student active → knob on right */
-      .toggle-wrap.stu .toggle-knob  { transform: translateX(125px) translateY(0); }
-    }
-
-    @media (max-width: 380px) {
-      .toggle-wrap { width: 240px; height: 52px; }
-      .toggle-knob { width: 115px; }
-      .toggle-wrap.stu .toggle-knob { transform: translateX(115px) translateY(0); }
-      .controls { padding: 8px 16px; }
-    }
-
-  </style>
-</head>
-<body>
-  
-  <!-- Fade-in/out overlay -->
-  <div id="white-fade-overlay" style="position: fixed; inset: 0; background: white; z-index: 9999; pointer-events: none; opacity: 1; transition: opacity 0.8s ease-out;"></div>
-  
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const overlay = document.getElementById('white-fade-overlay');
-      
-      // 1. Fade in on load
-      if (overlay) {
-        setTimeout(() => {
-          overlay.style.opacity = '0';
-        }, 50);
-      }
-
-      // 2. Fade out on back button
-      const backBtn = document.querySelector('.back-btn');
-      if (backBtn && overlay) {
-        backBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          const targetHref = backBtn.getAttribute('href');
-          
-          document.body.style.pointerEvents = 'none';
-          overlay.style.transition = 'opacity 0.2s ease';
-          overlay.style.opacity = '1';
-          
-          setTimeout(() => {
-            window.location.href = targetHref;
-          }, 150);
-        });
-      }
-    });
-  </script>
-
-  <a href="/CC-Portfolio_in_Astro/" class="back-btn" aria-label="Back to home">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M19 12H5M12 19l-7-7 7-7"/>
+<Layout title="Recommendations" description="Read letters from Ms. Cici Qiao’s students, cooperating teacher and university instructors.">
+  <main class="letters">
+    <svg aria-hidden="true" width="0" height="0" class="hardware">
+      <defs>
+        <linearGradient id="brass">
+          <stop stop-color="#976338" />
+          <stop offset=".15" stop-color="#e8ba71" />
+          <stop offset=".3" stop-color="#fff9d3" />
+          <stop offset=".42" stop-color="#d09138" />
+          <stop offset=".66" stop-color="#94612b" />
+          <stop offset=".83" stop-color="#ffe7a4" />
+          <stop offset="1" stop-color="#98602d" />
+        </linearGradient>
+        <g id="eyelet">
+          <circle r="10.5" fill="#744326" cy="1.5" />
+          <circle r="10" fill="url(#brass)" />
+          <circle r="6.8" fill="#512d18" />
+          <circle r="5.2" fill="#2c1e13" />
+        </g>
+        <g id="binding">
+          <use href="#eyelet" x="12" y="25" />
+          <use href="#eyelet" x="88" y="25" />
+          <g fill="none" stroke-linecap="round">
+            <path d="M12 25Q50 -6 88 25" stroke="#724429" stroke-width="11" />
+            <path d="M12 24Q50 -7 88 24" stroke="url(#brass)" stroke-width="8" />
+            <path d="M13 21Q50 -9 87 21" stroke="#fff6d2" stroke-width="2" />
+          </g>
+        </g>
+        <path id="wire" d="M36 38V17a15 15 0 0 0-30 0v72a12 12 0 0 0 24 0V25a9 9 0 0 0-18 0v54" />
+      </defs>
     </svg>
-  </a>
-
-  <div class="page-layout">
-
-    <!-- LEFT col: toggle -->
-    <div class="left-col">
-      <div class="toggle-glow"></div>
-      <div class="toggle-wrap stu" id="type-toggle">
-        <div class="toggle-knob"></div>
-        <span class="toggle-lbl lbl-prof">Professional</span>
-        <span class="toggle-lbl lbl-stu">Student</span>
-      </div>
+    <div class="binding" aria-hidden="true">
+      {Array.from({length: 4}, () => (
+        <svg viewBox="0 0 100 40"><use href="#binding" /></svg>
+      ))}
     </div>
 
-    <!-- CENTER col: stack + controls -->
-    <div class="center-col">
-      <div class="stack-area" id="stack-area"></div>
-      <div class="letter-viewer" id="letter-viewer" aria-hidden="true">
-        <div class="viewer-inner" id="viewer-inner">
-          <img class="viewer-img" id="viewer-img" alt="Selected letter of recommendation" draggable="false" />
-        </div>
-      </div>
-      <div class="controls">
-        <button class="arrow" id="prev-btn" aria-label="Previous">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
-        </button>
-        <div class="counter" id="counter">1/3</div>
-        <button class="arrow" id="next-btn" aria-label="Next">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18l6-6-6-6"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- RIGHT col: desktop magnifier -->
-    <div class="right-col">
-      <button class="magnify-btn" id="magnify-btn" aria-label="Open enlarged letter view" aria-expanded="false">
-        <svg class="magnify-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path d="M16.5 16.5L21 21"></path>
+    <div class="intro">
+      <h1>
+        Recommendations
+        <svg viewBox="0 0 380 24" aria-hidden="true">
+          <path d="M4 15Q127 -1 376 9Q176 6 42 20" />
         </svg>
-        <svg class="magnify-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 6L6 18M6 6l12 12"></path>
-        </svg>
-      </button>
+      </h1>
+      <nav aria-label="Letter collection">
+        {groups.map(group => <a href={`#${group.id}`}>{group.label}</a>)}
+      </nav>
     </div>
-  </div>
 
-  <script define:vars={{ profSrcs, stuSrcs }}>
-    document.addEventListener('DOMContentLoaded', () => {
-      // Display number maps: LOR_2.1 and LOR_2.2 both display as "2"
-      const profMap   = [1, 2, 2, 3];
-      const stuMap    = [1, 2, 3];
-      const profTotal = 3;
-      const stuTotal  = 3;
+    <!-- Plain links to all originals remain available without scripting. -->
+    <div class="desk">
+      {pages.map(({ image, group, position, author, excerpt }) => (
+        <a href={image.src} class="sheet" data-group={group} data-position={position}
+          data-author={author} data-excerpt={excerpt}>
+          <Image src={image} alt={`${author}. ${position}. “${excerpt}”`}
+            width={900} quality={87} loading="eager" draggable="false" />
+          <svg class="clip" viewBox="0 0 42 108" aria-hidden="true" fill="none" stroke-linecap="round">
+            <use href="#wire" stroke="#704421" stroke-width="5" />
+            <use href="#wire" stroke="#e8af55" stroke-width="3.2" />
+            <use href="#wire" transform="translate(-.7 -.5)" stroke="#fff3bf" stroke-width="1.6" />
+          </svg>
+        </a>
+      ))}
+      <div class="patch">
+        <Image src={stationery} alt="" loading="eager" />
+      </div>
+    </div>
 
-      let mode     = 'student';
-      let images   = stuSrcs;
-      let numMap   = stuMap;
-      let total    = stuTotal;
-      let idx      = 0;
-      let imgEls   = [];
+    <figure aria-live="polite" aria-atomic="true">
+      <blockquote></blockquote>
+      <figcaption></figcaption>
+    </figure>
 
-      const stackEl   = document.getElementById('stack-area');
-      const toggleEl  = document.getElementById('type-toggle');
-      const counterEl = document.getElementById('counter');
-      const prevBtn   = document.getElementById('prev-btn');
-      const nextBtn   = document.getElementById('next-btn');
-      const magnifyBtn = document.getElementById('magnify-btn');
-      const viewerEl = document.getElementById('letter-viewer');
-      const viewerInner = document.getElementById('viewer-inner');
-      const viewerImg = document.getElementById('viewer-img');
-      const desktopQuery = window.matchMedia('(min-width: 1024px)');
+    <div class="actions">
+      <button class="button ribbon" id="enlarge" aria-haspopup="dialog">Enlarge letter</button>
+    </div>
 
-      // ── Stack rendering (linear fan) ────────────────────────────────────
-      const ALL_FAN = ['fan-active','fan-left-1','fan-left-2','fan-left-3','fan-right-1','fan-right-2','fan-right-3','fan-hidden'];
+    <dialog aria-label="Enlarged recommendation">
+      <div class="pan" tabindex="0" role="region" aria-label="Letter">
+        <img alt="" draggable="false" />
+      </div>
+      <div class="tools">
+        <button class="zoom button">Zoom in</button>
+        <form method="dialog"><button class="fastener" aria-label="Close letter" autofocus></button></form>
+      </div>
+    </dialog>
 
-      function syncViewer(resetScroll = false) {
-        if (!viewerImg || !images[idx]) return;
-        if (viewerImg.getAttribute('src') !== images[idx]) {
-          viewerImg.src = images[idx];
-        }
-        viewerImg.alt = `${mode === 'professional' ? 'Professional' : 'Student'} letter of recommendation ${numMap[idx]} of ${total}`;
-        if (resetScroll && viewerInner) {
-          viewerInner.scrollTop = 0;
-          viewerInner.scrollLeft = 0;
-        }
-      }
+    {['browse', 'read'].map(mode => (
+      <div class={`controls ${mode}`}>
+        <button aria-label="Previous page" data-step="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <span aria-live="polite" aria-atomic="true"></span>
+        <button aria-label="Next page" data-step="1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+    ))}
+  </main>
+</Layout>
 
-      function render() {
-        imgEls.forEach((el, i) => {
-          ALL_FAN.forEach(c => el.classList.remove(c));
+<script>
+  const reader = document.querySelector<HTMLElement>('.letters')!;
+  const dialog = reader.querySelector('dialog')!;
+  const pan = dialog.querySelector<HTMLElement>('.pan')!;
+  const scan = pan.querySelector('img')!;
+  const zoom = dialog.querySelector<HTMLButtonElement>('.zoom')!;
+  const sheets = Array.from(reader.querySelectorAll<HTMLAnchorElement>('.sheet'));
+  const tabs = reader.querySelectorAll<HTMLAnchorElement>('nav a');
+  const browse = reader.querySelector('.browse')!;
+  const read = reader.querySelector('.read')!;
+  reader.querySelector('.actions')!.append(browse);
+  dialog.prepend(read);
 
-          if (i === idx) {
-            el.classList.add('fan-active');
-          } else if (i < idx) {
-            // Pages before current → fan left
-            const dist = idx - i; // 1, 2, 3, …
-            el.classList.add(dist <= 3 ? `fan-left-${dist}` : 'fan-hidden');
-          } else {
-            // Pages after current → fan right
-            const dist = i - idx; // 1, 2, 3, …
-            el.classList.add(dist <= 3 ? `fan-right-${dist}` : 'fan-hidden');
-          }
-        });
-        counterEl.textContent = `${numMap[idx]}/${total}`;
-        syncViewer(true);
-      }
+  let collection: HTMLAnchorElement[] = [];
+  let current = 0;
 
-      function buildStack() {
-        stackEl.innerHTML = '';
-        imgEls = [];
-        idx = 0;
-        images.forEach(src => {
-          const img = document.createElement('img');
-          img.src = src;
-          img.draggable = false;
-          img.className = 'lor-img'; // styled by is:global above
-          stackEl.appendChild(img);
-          imgEls.push(img);
-        });
-        render();
-      }
+  function loadScan() {
+    const page = collection[current];
+    scan.alt = page.querySelector('img')!.alt;
+    scan.src = page.href;
+    pan.scrollTop = pan.scrollLeft = 0;
+  }
 
-      buildStack();
-
-      function goPrev() { if (idx > 0) { idx--; render(); } }
-      function goNext() { if (idx < images.length - 1) { idx++; render(); } }
-
-      function closeViewer() {
-        document.body.classList.remove('viewer-open');
-        if (magnifyBtn) {
-          magnifyBtn.setAttribute('aria-expanded', 'false');
-          magnifyBtn.setAttribute('aria-label', 'Open enlarged letter view');
-        }
-        if (viewerEl) viewerEl.setAttribute('aria-hidden', 'true');
-      }
-
-      function openViewer() {
-        if (!desktopQuery.matches) return;
-        syncViewer(true);
-        document.body.classList.add('viewer-open');
-        if (magnifyBtn) {
-          magnifyBtn.setAttribute('aria-expanded', 'true');
-          magnifyBtn.setAttribute('aria-label', 'Close enlarged letter view');
-        }
-        if (viewerEl) viewerEl.setAttribute('aria-hidden', 'false');
-      }
-
-      function toggleViewer() {
-        if (document.body.classList.contains('viewer-open')) {
-          closeViewer();
-        } else {
-          openViewer();
-        }
-      }
-
-      function setMode(newMode) {
-        if (mode === newMode) return;
-        mode = newMode;
-        if (mode === 'professional') {
-          images = profSrcs; numMap = profMap; total = profTotal;
-          toggleEl.classList.replace('stu', 'prof');
-          document.body.classList.add('theme-prof');
-        } else {
-          images = stuSrcs; numMap = stuMap; total = stuTotal;
-          toggleEl.classList.replace('prof', 'stu');
-          document.body.classList.remove('theme-prof');
-        }
-        buildStack();
-      }
-
-      prevBtn.addEventListener('click', (e) => { e.stopPropagation(); goPrev(); });
-      nextBtn.addEventListener('click', (e) => { e.stopPropagation(); goNext(); });
-      if (magnifyBtn) {
-        magnifyBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleViewer();
-        });
-      }
-
-      desktopQuery.addEventListener('change', (event) => {
-        if (!event.matches) closeViewer();
-      });
-
-      // Handle raw area clicks directly (left half vs right half)
-      function handleAreaClick(e, el) {
-        const rect = el.getBoundingClientRect();
-        const clickX = e.clientX - rect.left;
-        if (clickX < rect.width / 2) {
-          goPrev();
-        } else {
-          goNext();
-        }
-      }
-
-      stackEl.addEventListener('click', (e) => handleAreaClick(e, stackEl));
-      const controlsEl = document.querySelector('.controls');
-      if (controlsEl) {
-        controlsEl.addEventListener('click', (e) => handleAreaClick(e, controlsEl));
-      }
-
-      // Keyboard navigation
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft') goPrev();
-        else if (e.key === 'ArrowRight') goNext();
-        else if (e.key === 'ArrowUp') setMode('professional');
-        else if (e.key === 'ArrowDown') setMode('student');
-        else if (e.key === 'Escape') closeViewer();
-      });
-
-      // ── Toggle (also switches body theme class for color vars) ────────
-      toggleEl.addEventListener('click', () => {
-        setMode(mode === 'student' ? 'professional' : 'student');
-      });
+  function show(index: number) {
+    const count = collection.length;
+    const sheetFocused = document.activeElement?.classList.contains('sheet');
+    current = (index + count) % count;
+    collection.forEach((sheet, i) => {
+      const distance = (i - current + count) % count;
+      const side = distance === 0 ? 'front' : distance === 1 ? 'right' : distance === count - 1 ? 'left' : 'back';
+      sheet.dataset.side = side;
+      sheet.tabIndex = distance === 0 ? 0 : -1;
+      sheet.setAttribute('aria-hidden', String(distance !== 0));
     });
-  </script>
+    if (sheetFocused) collection[current].focus({ preventScroll: true });
 
-</body>
-</html>
+    const { author, excerpt, position } = collection[current].dataset;
+    reader.querySelector('blockquote')!.textContent = `“${excerpt}”`;
+    reader.querySelector('figcaption')!.textContent = author!;
+    reader.querySelectorAll('.controls span').forEach(el => el.textContent = position!);
+    if (dialog.open) loadScan();
+  }
+
+  function selectGroup() {
+    const group = location.hash === '#professional' ? 'professional' : 'students';
+    tabs.forEach(tab => tab.setAttribute('aria-current', String(tab.hash === '#' + group)));
+    sheets.forEach(sheet => sheet.hidden = sheet.dataset.group !== group);
+    collection = sheets.filter(sheet => !sheet.hidden);
+    show(0);
+  }
+
+  function enlarge() {
+    zoom.textContent = 'Zoom in';
+    pan.classList.remove('zoomed');
+    dialog.showModal();
+    loadScan();
+  }
+
+  sheets.forEach(sheet => sheet.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const index = collection.indexOf(sheet);
+    if (index === current) enlarge();
+    else show(index);
+  }));
+  reader.querySelector('#enlarge')!.addEventListener('click', enlarge);
+  reader.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+    button.addEventListener('click', () => show(current + Number(button.dataset.step)));
+  });
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      if (document.activeElement === pan && pan.scrollWidth > pan.clientWidth) return;
+      event.preventDefault();
+      show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+    } else if (event.target instanceof Element && event.target.closest('.intro nav') &&
+        (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault();
+      location.hash = event.key === 'ArrowUp' ? 'professional' : 'students';
+    }
+  });
+
+  zoom.addEventListener('click', () => {
+    const from = scan.offsetWidth;
+    const y = pan.scrollTop + pan.clientHeight / 2;
+    const active = pan.classList.toggle('zoomed');
+    zoom.textContent = active ? 'Zoom out' : 'Zoom in';
+    pan.scrollTop = y * scan.offsetWidth / from - pan.clientHeight / 2;
+    pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2;
+  });
+
+  // Native scrolling handles touch, trackpad and keyboard. Mouse users can also drag the paper.
+  pan.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    pan.setPointerCapture(event.pointerId);
+    const x = event.clientX + pan.scrollLeft;
+    const y = event.clientY + pan.scrollTop;
+    pan.onpointermove = move => pan.scrollTo(x - move.clientX, y - move.clientY);
+  });
+  pan.addEventListener('lostpointercapture', () => pan.onpointermove = null);
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  window.addEventListener('hashchange', selectGroup);
+  selectGroup();
+  reader.classList.add('ready');
+</script>
+
+<style>
+  .letters {
+    --rose: #ebaaa1;
+    --rim: clamp(14px, 1.45vw, 24px);
+    --leaf: min(810px, 68vw, max(525px, 100svh - var(--bar) - 64px));
+    --inset: clamp(42px, 5vw, 80px);
+    --thread: 2px dashed #fff0d8;
+    width: min(92%, 1340px, max(970px, 160svh));
+    margin: 12px auto 52px;
+  }
+  .hardware { position: absolute; }
+
+  /* Without the reader script, each scan links directly to the original. */
+  .letters:not(.ready) :is(nav, figure, .actions, .controls, .patch, .clip, .binding) { display: none; }
+  .letters:not(.ready) .sheet img { width: min(100%, 48rem); margin: 2rem auto; }
+  .sheet img { display: block; width: 100%; height: auto; }
+  .sheet[hidden] { display: none; }
+
+  /* A padded cloth cover, its hinge and the stack of ivory endpapers on the right. */
+  .ready {
+    display: grid;
+    grid-template-columns: 50% 50%;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: 'desk intro' 'desk quote' 'desk actions';
+    position: relative;
+    isolation: isolate;
+    min-height: var(--leaf);
+    background:
+      linear-gradient(to right, #fff4d932, transparent 43%, #761f2526 48%, #75282088 49.7%,
+        #54181d98 50%, #af685a38 51.4%, transparent 54%),
+      var(--weave) left top / 280px var(--rose);
+    background-blend-mode: normal, multiply;
+    border: 2px solid #a56159;
+    border-radius: 25px 28px 25px 22px;
+    box-shadow:
+      inset 3px 5px 4px #ffdec8aa, inset -5px -6px 8px #853b3166,
+      0 3px 0 #b76257, 1px 6px 0 #944940, 1px 8px 3px #5b28217a,
+      6px 18px 26px #53271943, 18px 25px 60px #6c301829;
+  }
+  .ready::before, .ready::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .ready::before {
+    inset: 8px;
+    border: var(--thread);
+    filter: drop-shadow(0 1px 1px #702d28bb);
+    border-radius: 17px;
+  }
+  .ready::after {
+    inset: var(--rim) calc(var(--rim) + 4px) calc(var(--rim) + 7px) 50.4%;
+    background:
+      linear-gradient(90deg, #552d1582, #7a4d231a 5%, transparent 11%, #fff7e142 97%, #c1a27e3d),
+      var(--paper-grain) center / cover no-repeat var(--paper);
+    border-radius: 4px 14px 10px 3px;
+    box-shadow:
+      1px 1px 0 #c0a58c, 2px 3px 0 #fbefd6, 2px 4px 0 #bc9b7a,
+      4px 6px 0 #f9ead1, 4px 7px 0 #b28766, 5px 9px 0 #eddbbd,
+      5px 12px 5px #67281461, -2px 0 4px #41201042;
+  }
+  .binding {
+    pointer-events: none;
+    position: absolute;
+    z-index: 4;
+    inset: 11% auto 11% 50%;
+    width: clamp(60px, 5.2vw, 84px);
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .binding svg { filter: drop-shadow(2px 4px 2px #52260966); }
+
+  /* The scan supplies the ink. The photograph underneath supplies the paper,
+     including a small border outside the scan, so no handwriting is cropped. */
+  .ready .desk {
+    grid-area: desk;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    isolation: isolate;
+    position: relative;
+  }
+  .ready .sheet {
+    grid-area: 1 / 1;
+    position: relative;
+    width: min(74%, calc(var(--leaf) * .6));
+    user-select: none;
+    isolation: isolate;
+    filter: drop-shadow(1px 2px 1px #4f302858) drop-shadow(3px 7px 5px #4f30283d);
+  }
+  .sheet[data-side]::before, dialog::before {
+    content: '';
+    position: absolute;
+    inset: -2.5% -3.5%;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--stationery) center / 100% 100% no-repeat;
+  }
+  .sheet[data-side] img, .pan { mix-blend-mode: multiply; }
+  .sheet[data-side="front"] { z-index: 2; transform: rotate(-1.4deg); cursor: zoom-in; }
+  .sheet[data-side="left"] { transform: translate(-9%, 1%) rotate(-6.5deg) scale(.97); }
+  .sheet[data-side="right"] { transform: translate(9%, -1%) rotate(5deg) scale(.97); }
+  .sheet[data-side="back"] { opacity: 0; pointer-events: none; }
+  .clip {
+    width: 5.6%;
+    position: absolute;
+    top: -3.8%;
+    left: .2%;
+    transform: rotate(-4deg);
+    filter: drop-shadow(2px 2px 1px #361c1077);
+    pointer-events: none;
+  }
+  .sheet:not([data-side="front"]) .clip { display: none; }
+  .patch {
+    pointer-events: none;
+    position: absolute;
+    z-index: 3;
+    width: 23%;
+    aspect-ratio: 3 / 5;
+    left: -3.5%;
+    bottom: -2%;
+    overflow: hidden;
+  }
+  .patch img {
+    position: absolute;
+    inset: auto auto -14% 0;
+    width: 318%;
+    max-width: none;
+    filter: drop-shadow(2px 4px 2px #5b2e1d73);
+  }
+
+  .intro, figure, .actions { margin-inline: var(--inset); }
+  .intro { grid-area: intro; display: flex; flex-direction: column-reverse; align-items: center; }
+  h1 {
+    font: 700 min(4.45vw, 64px)/1 var(--hand);
+    color: var(--ink);
+    position: relative;
+    width: max-content;
+    margin: clamp(28px, 4.8svh, 54px) auto 12px;
+    transform: rotate(-1.7deg);
+  }
+  h1 svg {
+    position: absolute;
+    width: 94%;
+    height: auto;
+    left: 3%;
+    top: 95%;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+  nav, .tools, .controls { display: flex; align-items: center; gap: 16px; }
+  nav {
+    position: relative;
+    margin-top: 4px;
+    gap: 12px;
+    justify-content: center;
+  }
+  nav a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-size: var(--small);
+    font-weight: 800;
+    min-height: 58px;
+    padding: 18px 22px 12px;
+    border-radius: 5px 5px 10px 10px;
+    color: #4c301b;
+    background: linear-gradient(#60321aad 0, #ffefba77 10%, transparent 24%), var(--weave) left top / 190px #f1ca80;
+    background-blend-mode: normal, multiply;
+    box-shadow: 0 2px #814925, 1px 4px 4px #4a291d59, inset -1px -2px 3px #8146257d;
+    text-shadow: 0 1px 1px #fff9;
+    transform-origin: top;
+  }
+  nav a::before, nav a::after {
+    content: '';
+    position: absolute;
+  }
+  nav a::before { inset: 5px; border: var(--thread); border-top: none; border-radius: inherit; }
+  nav a::after {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    top: 6px;
+    background: radial-gradient(circle at 33% 24%, #fff9dc 5%, #d8a248 46%, #5b351b 76%);
+    box-shadow: 0 1px 2px #321a12b0;
+  }
+  nav a[aria-current="true"] {
+    background-color: var(--denim);
+    color: var(--paper);
+    text-shadow: 0 2px 1px #1d1821a8;
+    transform: translateY(9px);
+    box-shadow: 0 2px #172430, 1px 7px 8px #4a291d59, inset -1px -2px 3px #17243090;
+  }
+
+  /* The printed rules and the shadow follow the edges of the stationery. */
+  figure {
+    --line: clamp(27px, 2.4vw, 36px);
+    --top: clamp(28px, 3.3vw, 48px);
+    grid-area: quote;
+    align-self: center;
+    position: relative;
+    margin-block: clamp(42px, 6.5svh, 80px) clamp(22px, 4.2svh, 40px);
+    padding: var(--top) 7% 26px 9%;
+    isolation: isolate;
+    transform: rotate(1.8deg);
+    filter: drop-shadow(0 1px 1px #67382155) drop-shadow(3px 6px 5px #4b291632);
+  }
+  figure::after {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    inset: -2.2% -3%;
+    background:
+      linear-gradient(90deg, transparent 11%, #b3564a7a 11% calc(11% + 1px), transparent calc(11% + 1px)),
+      linear-gradient(#58769939 1px, transparent 1px) 0 var(--top) / 100% var(--line),
+      var(--stationery) center / 100% 100% no-repeat;
+    -webkit-mask: var(--stationery) center / 100% 100% no-repeat;
+    mask: var(--stationery) center / 100% 100% no-repeat;
+  }
+  figure::before {
+    content: '';
+    position: absolute;
+    width: 40%;
+    aspect-ratio: 3;
+    z-index: -1;
+    top: 0;
+    left: 30%;
+    transform: translateY(-50%) rotate(-5deg);
+    background: var(--tape) center / contain no-repeat;
+    opacity: .89;
+  }
+  blockquote {
+    font: 600 clamp(22px, 2vw, 31px)/var(--line) var(--hand);
+    color: var(--denim);
+    text-wrap: pretty;
+  }
+  figcaption {
+    margin-top: calc(var(--line) / 2);
+    padding-right: 5%;
+    font-size: var(--small);
+    font-weight: 700;
+    line-height: var(--line);
+    text-align: right;
+    text-wrap: balance;
+  }
+
+  .actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 2vw, 26px);
+    flex-wrap: wrap;
+    margin-bottom: clamp(52px, 8svh, 95px);
+  }
+  .controls { gap: 10px; }
+  .controls span {
+    text-align: center;
+    font-size: var(--small);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.22;
+    width: 11ch;
+    text-wrap: balance;
+  }
+  .controls button {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #633717;
+    background:
+      radial-gradient(circle at 34% 22%, #fff5dc70, transparent 56%, #60290631 86%),
+      repeating-linear-gradient(117deg, transparent, #97451020 1px, transparent 2px 5px),
+      var(--paper-grain) #f2b873;
+    background-blend-mode: normal, normal, multiply;
+    box-shadow: inset 0 2px 2px #ffebc5, inset 0 -3px 2px #91522c, 0 2px 0 #7f4924, 0 4px 4px #41221847;
+    width: 46px;
+    height: 46px;
+    flex: none;
+  }
+  .controls svg {
+    width: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 0 #ffecbb);
+  }
+
+  /* Keep the paper and controls in place while the ink can be panned and enlarged. */
+  dialog {
+    isolation: isolate;
+    width: min(100%, 920px);
+    height: min(100dvh, 1300px, 134vw + 90px);
+    padding: clamp(16px, 2.8vh, 32px) min(4.5vw, 42px) clamp(22px, 4vh, 44px);
+    overflow: visible;
+  }
+  dialog::before {
+    inset: 0;
+    filter: drop-shadow(2px 4px 3px #1f0c0480) drop-shadow(9px 17px 22px #1f0c0480);
+  }
+  dialog::backdrop { background: #2c1a0ec7; }
+  dialog[open] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'read tools' 'pan pan';
+    row-gap: 12px;
+  }
+  .read { grid-area: read; }
+  .tools { grid-area: tools; }
+  .zoom { --cloth: var(--denim); }
+  .pan {
+    grid-area: pan;
+    overflow: auto;
+    overscroll-behavior: contain;
+    user-select: none;
+    cursor: grab;
+    scrollbar-color: #8f7964 transparent;
+    scrollbar-width: thin;
+    outline-offset: -4px;
+  }
+  .pan:active { cursor: grabbing; }
+  .pan img { display: block; width: 100%; height: auto; max-width: none; }
+  .pan.zoomed img { width: max(160%, 800px); }
+
+  @media (max-width: 1220px) {
+    .actions {
+      display: grid;
+      grid-template-columns: 46px 1fr 46px;
+      grid-template-areas: 'prev enlarge next' 'count count count';
+      justify-items: center;
+      gap: 9px;
+      margin-bottom: 44px;
+    }
+    #enlarge { grid-area: enlarge; padding-inline: 16px; font-size: var(--small); }
+    .browse { display: contents; }
+    .browse button:first-child { grid-area: prev; }
+    .browse button:last-child { grid-area: next; }
+    .browse span { grid-area: count; width: auto; }
+    nav a { padding-inline: 16px; }
+    figure { margin-block: 42px 25px; }
+  }
+
+  /* The phone shows one bound page, with the selected letter ahead of its excerpt. */
+  @media (max-width: 780px) {
+    .letters { --inset: clamp(24px, 7vw, 52px); width: min(94%, 580px); }
+    .ready {
+      grid-template-areas: 'intro' 'desk' 'actions' 'quote';
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto;
+      margin-top: 4px;
+      background: var(--weave) left top / 270px var(--rose);
+      background-blend-mode: multiply;
+    }
+    .ready::after {
+      inset: 14px 17px 23px 14px;
+      border-radius: 9px;
+      background: var(--paper-grain) center / cover no-repeat var(--paper);
+    }
+    .binding { display: none; }
+    nav a { min-height: 52px; padding: 16px 15px 10px; }
+    h1 { font-size: min(9vw, 50px); margin-top: 22px; }
+    .ready .desk { height: clamp(300px, 45svh, 520px); }
+    .ready .sheet { width: min(63%, clamp(184px, 27svh, 310px)); }
+    .patch { width: 18%; left: -1%; bottom: -1%; }
+    .actions { margin-block: 4px 0; }
+    figure { --top: 24px; margin-block: 36px 50px; margin-inline: 10%; padding-bottom: 18px; }
+    figcaption { margin-top: 0; }
+    .controls button { width: 44px; height: 44px; }
+  }
+  @media (max-width: 520px) {
+    dialog[open] {
+      grid-template-columns: 44px 1fr 44px auto 50px;
+      grid-template-areas: 'prev count next zoom close' 'pan pan pan pan pan';
+      column-gap: 4px;
+      justify-items: center;
+      align-items: center;
+    }
+    .read, .tools { display: contents; }
+    .read button:first-child { grid-area: prev; }
+    .read button:last-child { grid-area: next; }
+    .read span { grid-area: count; width: auto; }
+    .pan { width: 100%; height: 100%; }
+    .zoom { grid-area: zoom; padding-inline: 10px; }
+    form { grid-area: close; }
+  }
+  @media (max-width: 360px) {
+    #enlarge { padding-inline: 8px; font-size: 15px; }
+    nav a { padding-inline: 12px; }
+    .actions { gap: 7px; }
+  }
+
+  nav a:hover, .controls button:hover { filter: brightness(1.08); }
+  .controls button:active { box-shadow: inset 0 2px 4px #54331c80, 0 1px 0 #714624; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet { transition: transform .45s var(--ease), opacity .35s; }
+    nav a, .controls button { transition: transform .2s var(--ease); }
+    nav a[aria-current="false"]:hover { transform: translateY(4px); }
+    .controls button:active { transform: translateY(3px); }
+    @media (hover: hover) {
+      .sheet[data-side="left"]:hover { transform: translate(-12%, 2%) rotate(-7.5deg) scale(.98); }
+      .sheet[data-side="right"]:hover { transform: translate(12%, -2%) rotate(6deg) scale(.98); }
+      .sheet[data-side="front"]:hover { transform: rotate(-.5deg) scale(1.02); }
+    }
+    .ready :is(h1, nav a, figure, .actions > button, .browse > *, .patch),
+    dialog[open] { animation: arrive .5s var(--ease) backwards; }
+    .ready nav a { animation-delay: 70ms; }
+    .ready figure { animation-delay: 140ms; }
+    .ready .patch { animation-delay: 210ms; }
+    .ready .actions > button { animation-delay: 280ms; }
+    .ready .browse > * { animation-delay: 350ms; }
+    .ready .sheet { animation: unfold .7s var(--ease) backwards; }
+    @keyframes arrive { from { opacity: 0; translate: 0 18px; } }
+    @keyframes unfold { from { opacity: 0; transform: scale(.92) rotate(-4deg); } }
+  }
+</style>

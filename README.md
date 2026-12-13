@@ -1,56 +1,46 @@
-# Interactive Portfolio Website for Ms. Cici Qiao
+# Ms. Cici Qiao’s teaching portfolio
 
-A simple interactive portfolio landing page built with [Astro](https://astro.build). The site features a number of physics-based interactions without any runtime UI frameworks.
+An elementary teaching portfolio built with Astro 5, CSS and browser JavaScript. The home page is a linen desk with five embroidered links and a taped portrait. The open book leads to a denim binder with three lessons, and the pink journal opens an album of six recommendation letters.
 
-**Live site:** [kriszhli.github.io/CC-Portfolio_in_Astro](https://kriszhli.github.io/CC-Portfolio_in_Astro)
+[Live site](https://kriszhli.github.io/CC-Portfolio_in_Astro/)
 
+## Local development
 
-## Tech Stack
+Use Node.js 20 or later. Run the following from the repository root.
 
-| Layer | Technology |
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL printed by Astro, including the `/CC-Portfolio_in_Astro/` base path. Run `npm run build` and then `npm run preview` to check the static site before deployment.
+
+## Editing the portfolio
+
+| File | Purpose |
 |---|---|
-| Framework | Astro 5 (static output) |
-| Styling | Vanilla CSS with custom properties |
-| Scripting | Vanilla JavaScript (no runtime framework) |
-| Images | Astro `<Image />` component (automated optimization) |
-| Deployment | GitHub Actions → GitHub Pages |
+| `src/layouts/Layout.astro` | Desk materials, home link, metadata and résumé dialog |
+| `src/styles/global.css` | Colors, type, common controls and focus styles |
+| `src/pages/index.astro` | Placement of the portrait, name and embroidered links at each aspect ratio |
+| `src/data/lessons.ts` | Lesson titles, descriptions, illustrations and document links |
+| `src/components/InteractiveElement.astro` | Pixel bounds of each object in the shared transparent embroidery sheet |
+| `src/components/DeskNotes.astro` | About, teaching philosophy, credentials and the lunch vote |
+| `src/components/Note.astro` | Three-hole loose-leaf pages, ruling and tape for the desk notes |
+| `src/components/LunchSurvey.astro` | Short bar graph activity based on the math plan |
+| `src/pages/lesson-plan.astro` | PDF.js preview with keyboard tabs for `#reading`, `#math` and `#social-studies` |
+| `src/pages/recommendations.astro` | Scans, excerpts and controls for `#students` and `#professional` |
+| `src/assets/PNGs/` | Original portrait, Seedream artwork, résumé and redacted scans |
+| `src/assets/materials/` | Linen backgrounds, embroidery sheet, patchwork name, tape, stationery, sewn button and cloth label |
+| `src/assets/lessons/` | Generated fabric illustrations of the cookie jar, lunchbox and shoes |
+| `public/assets/PDFs/` | Lesson PDFs with stable URLs |
 
-## Project Structure
+The embroidery sheet uses transparent gutters around each piece. When replacing it, update the pixel bounds in `InteractiveElement.astro`. The links use the visible dimensions of each piece and share one WebP request. The original portrait and all document scans remain separate from the generated art.
 
-```
-src/
-├── assets/
-│   └── PNGs/          # Artwork (made by Seedream) processed at build time by Astro
-├── components/
-│   └── InteractiveElement.astro   # Reusable interactive icon with physics props
-├── pages/
-│   ├── index.astro            # Landing page — layout, CSS, and interaction logic
-│   ├── recommendations.astro  # 3D carousel + magnifier for recommendation letters
-│   └── lesson-plan.astro      # Interactive binder UI with PDF.js-powered lesson viewer
-public/
-└── assets/
-    └── PDFs/          # Lesson plan PDFs (SmartCookie, Math, SocialStudies) — served with stable URLs
-src/styles/
-└── global.css         # Base reset and diorama canvas geometry
-```
-
----
+Caveat, Kalam, Nunito and PDF.js are bundled locally. Direct links to the original documents work without JavaScript. Use the arrow keys to switch lesson tabs or browse letters. Escape closes the current viewer or note.
 
 ## Deployment
 
-The site is built and deployed automatically via GitHub Actions on every push to `main`. The workflow runs `npm install && npm run build`, uploads the `./dist` directory as a Pages artifact, and deploys it.
-
-```yaml
-- run: npm install
-- run: npm run build
-- uses: actions/upload-pages-artifact@v3
-  with:
-    path: ./dist
-```
-
-GitHub Pages is configured to deploy from the Actions source in the repository settings.
-
----
+A push to `main` runs [the GitHub Pages workflow](.github/workflows/deploy.yml). The workflow builds the static site and publishes `dist/`. Other branches can be reviewed without triggering a production deployment.
 
 ## Changelog
 

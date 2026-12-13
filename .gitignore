@@ -33,3 +33,6 @@ skills-lock.json
 
 # Local backup
 Local_Backup/
+
+# Local design audits and screenshots
+.taste-skill/

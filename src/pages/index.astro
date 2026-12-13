@@ -1,568 +1,219 @@
 ---
-import '../styles/global.css';
-import InteractiveElement from '../components/InteractiveElement.astro';
 import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import InteractiveElement from '../components/InteractiveElement.astro';
+import DeskNotes from '../components/DeskNotes.astro';
+import portrait from '../assets/PNGs/Person.png';
+import wordmark from '../assets/materials/title.png';
+import resume from '../assets/PNGs/Resume_doc.png';
 
-import TitleImg from '../assets/PNGs/Title.png';
-import PersonImg from '../assets/PNGs/Person.png';
-import StuWork from '../assets/PNGs/StuWork.png';
-import StuWorkHover from '../assets/PNGs/StuWork_Hover.png';
-import ResumeIcon from '../assets/PNGs/Resume.png';
-import ResumeHover from '../assets/PNGs/Resume_Hover.png';
-import LessonPlan from '../assets/PNGs/LessonPlan.png';
-import LessonPlanHover from '../assets/PNGs/LessonPlan_Hover.png';
-import Vid from '../assets/PNGs/Vid.png';
-import VidHover from '../assets/PNGs/Vid_Hover.png';
-import TeachingPhilosophy from '../assets/PNGs/TeachingPhilosophy.png';
-import TeachingPhilosophyHover from '../assets/PNGs/TeachingPhilosophy_Hover.png';
-import Rec from '../assets/PNGs/Rec.png';
-import RecHover from '../assets/PNGs/Rec_Hover.png';
-import Cred from '../assets/PNGs/Cred.png';
-import CredHover from '../assets/PNGs/Cred_Hover.png';
-import ResumeDoc from '../assets/PNGs/Resume_doc.png';
+const root = import.meta.env.BASE_URL;
 ---
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}/favicon.png`} />
-  <title>Ms. Cici Qiao | Portfolio</title>
-  <meta name="description" content="Ms. Cici Qiao Portfolio Landing Page" />
-</head>
-<body>
-  <div class="diorama-wrapper">
-    <div class="diorama">
-
-      <Image id="title-graphic" src={TitleImg} alt="Ms. Cici Qiao" loading="eager" fetchpriority="high" class="diorama-element transition-anim" style="top: 5%; left: 19.5%; width: 61%; height: auto; z-index: 5; pointer-events: none; filter: brightness(1.05) saturate(1.1) drop-shadow(5px 3px 2px rgba(0, 0, 0, 0.9));" />
-
-      <Image id="person-graphic" src={PersonImg} alt="Ms. Cici Qiao Sitting" loading="eager" fetchpriority="high" class="diorama-element transition-anim" style="bottom: -2%; left: 30%; width: 40%; height: auto; z-index: 3; pointer-events: none; filter: brightness(1.05) saturate(1.0) contrast(1.0) opacity(0.98);" />
-
-      <InteractiveElement
-        id="btn-stuwork"
-        href="/student-work"
-        group="group-1"
-        top="30%"
-        left="78%"
-        width="20%"
-        hoverScale="1.2"
-        rotation="5deg"
-        alt="Student Work"
-        imgSrc={StuWork}
-        hoverImgSrc={StuWorkHover}
-      />
-
-      <InteractiveElement
-        id="resume-btn"
-        href="/resume"
-        group="group-2"
-        top="22%"
-        left="24%"
-        width="20%"
-        rotation="5deg"
-        hoverScale="1.1"
-        alt="Resume"
-        imgSrc={ResumeIcon}
-        hoverImgSrc={ResumeHover}
-      />
-
-      <InteractiveElement
-        id="btn-lessonplan"
-        href="/lesson-plan"
-        group="group-1"
-        top="20%"
-        left="58%"
-        width="22%"
-        hoverScale="1.1"
-        rotation="12deg"
-        alt="Lesson Plan"
-        imgSrc={LessonPlan}
-        hoverImgSrc={LessonPlanHover}
-      />
-
-      <InteractiveElement
-        id="btn-video"
-        href="/video"
-        bottom="-2%"
-        left="50%"
-        width="18%"
-        brightness="0.9"
-        alt="Video"
-        imgSrc={Vid}
-        hoverImgSrc={VidHover}
-      />
-
-      <InteractiveElement
-        id="btn-philosophy"
-        href="/teaching-philosophy"
-        group="group-2"
-        top="58%"
-        left="15%"
-        width="18%"
-        hoverScale="1.5"
-        alt="Teaching Philosophy"
-        imgSrc={TeachingPhilosophy}
-        hoverImgSrc={TeachingPhilosophyHover}
-      />
-
-      <InteractiveElement
-        id="rec-btn"
-        href="/recommendations"
-        group="group-2"
-        top="26%"
-        left="6%"
-        width="20%"
-        alt="Recommendations"
-        imgSrc={Rec}
-        hoverImgSrc={RecHover}
-      />
-
-      <InteractiveElement
-        id="btn-credentials"
-        href="/credentials"
-        group="group-1"
-        top="58%"
-        left="66%"
-        width="20%"
-        hoverScale="1.3"
-        rotation="10deg"
-        alt="Credentials"
-        imgSrc={Cred}
-        hoverImgSrc={CredHover}
-      />
-
-      <div id="pdf-container" class="diorama-element">
-        <button id="close-resume" class="transition-anim" aria-label="Close Resume">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 6L6 18M6 6l12 12"/>
+<Layout
+  home
+  title="Elementary teaching portfolio"
+  description="Explore Ms. Cici Qiao’s second-grade lesson plans, read letters from her students and colleagues, and learn about her teaching experience in Chicago."
+>
+  <main>
+    <div class="desk">
+      <h1>
+        <Image src={wordmark} alt="Ms. Cici Qiao" loading="eager" quality={93} fetchpriority="high"
+          widths={[660, 1000, 1460, 1900, 2172]}
+          sizes="(max-aspect-ratio: 7/8) 92vw, (max-aspect-ratio: 5/4) 64vw, 55vw" />
+        <span>Elementary Teaching Portfolio</span>
+      </h1>
+      <a href="#about" class="portrait" aria-label="About me, Ms. Cici Qiao">
+        <Image src={portrait} alt="" quality={94} loading="eager" fetchpriority="high" />
+        <span>
+          About me
+          <svg width="22" height="24" viewBox="0 0 25 24" aria-hidden="true">
+            <path d="M11 22C9 17 0 10 2 6Q5 -1 12 8C18 -5 32 3 11 22Z" />
           </svg>
-        </button>
-        <div class="pdf-inner-content">
-          <Image src={ResumeDoc} alt="Cici Qiao Resume" loading="eager" style="width: 100%; height: auto; display: block;" />
-        </div>
+        </span>
+      </a>
+      <div class="piece notebook">
+        <InteractiveElement label="Read recommendations" href={`${root}/recommendations/`} piece="notebook" />
       </div>
-
+      <div class="piece cv">
+        <InteractiveElement label="View résumé" href={resume.src} piece="resume" />
+      </div>
+      <div class="piece easel">
+        <InteractiveElement label="Teaching philosophy" href="#philosophy" piece="easel" />
+      </div>
+      <div class="piece book">
+        <InteractiveElement label="Open sample lesson plans" href={`${root}/lesson-plan/`} piece="book" />
+      </div>
+      <div class="piece diploma">
+        <InteractiveElement label="Credentials" href="#credentials" piece="diploma" />
+      </div>
     </div>
-  </div>
+    <DeskNotes />
+  </main>
+</Layout>
 
-  <div id="white-fade-overlay" style="position: fixed; inset: 0; background: white; z-index: 9999; opacity: 1; pointer-events: none; transition: opacity 0.2s ease-out;"></div>
+<style>
+  main { overflow: clip; }
+  .desk {
+    position: relative;
+    container-type: size;
+    height: 100svh;
+    min-height: 300px;
+    margin: auto;
+    width: min(100%, 180svh);
+    user-select: none;
+  }
+  h1 {
+    position: absolute;
+    top: 3.5%;
+    left: 50%;
+    translate: -50%;
+    width: min(55%, 88cqh);
+    text-align: center;
+    pointer-events: none;
+  }
+  h1 img {
+    width: 100%;
+    margin: -6% 0 -5%;
+    font-size: clamp(9px, 1.2cqw, 20px);
+    filter: drop-shadow(.03em .1em .055em #391c0bb8)
+      drop-shadow(.11em .22em .14em #431e0b9c) drop-shadow(.5em .6em .44em #52270969);
+  }
+  h1 span {
+    display: flex;
+    justify-content: center;
+    gap: .48em;
+    align-items: center;
+    width: fit-content;
+    margin: .07em auto 0;
+    font-size: min(2.5cqw, 4cqh);
+    font-weight: 650;
+    color: #613625;
+    text-shadow: 0 .045em .025em #fff5cc;
+    transform: rotate(-1.25deg);
+  }
+  h1 span::before, h1 span::after {
+    content: '';
+    width: 2.55em;
+    border-top: .07em dashed #a43326;
+    filter: drop-shadow(0 .04em .02em #fff5cc);
+  }
+  .portrait {
+    position: absolute;
+    z-index: 1;
+    bottom: 1.6%;
+    left: 49.3%;
+    translate: -50%;
+    width: min(34cqw, 56cqh);
+    aspect-ratio: .93;
+    border-radius: 52% 55% 7% 4%;
+    transition: transform .32s var(--ease);
+  }
+  .portrait img {
+    position: absolute;
+    top: -14.2%;
+    left: -16.4%;
+    width: 126.6%;
+    max-width: none;
+    pointer-events: none;
+    filter: drop-shadow(1px 2px 1px #351e0a82) drop-shadow(6px 7px 5px #63270850);
+  }
+  .portrait span {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .25em;
+    left: 45%;
+    bottom: 9%;
+    translate: -50%;
+    width: 56%;
+    aspect-ratio: 5;
+    font: 700 min(2.7cqw, 4.35cqh)/1 var(--hand);
+    color: #402519;
+    transform: rotate(-5deg);
+    transition: transform .3s var(--ease);
+  }
+  .portrait span::before {
+    content: '';
+    position: absolute;
+    inset: -50% 0;
+    background: var(--tape) center / 100% 100% no-repeat;
+    z-index: -1;
+    opacity: .95;
+    filter: drop-shadow(1px 2px 1px #24100077);
+  }
+  .portrait svg { fill: #a12b25; width: .69em; height: .71em; transform: rotate(8deg); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .portrait:is(:hover,:focus-visible) { transform: rotate(1.5deg) translateY(-1%); }
+    .portrait:is(:hover,:focus-visible) span { transform: rotate(-8deg) scale(1.1); }
+    .portrait:active { transform: scale(.98); }
+  }
 
-  <style is:global>
+  .piece {
+    position: absolute;
+    z-index: 2;
+    translate: -50% -50%;
+    font-size: clamp(10px, 1.3cqw, 28px);
+  }
+  .piece:is(:hover, :focus-within) { z-index: 3; }
+  .notebook {
+    --tilt: -11deg;
+    top: 45%; left: 14.2%; width: min(16.6%, 26cqh);
+  }
+  .cv {
+    --tilt: 7deg;
+    top: 43.5%; left: 32%; width: min(11%, 17.5cqh);
+  }
+  .easel {
+    --tilt: -3deg;
+    top: 79%; left: 23%; width: min(15.5%, 24.5cqh);
+  }
+  .book {
+    --tilt: -5deg;
+    top: 44%; left: 77%; width: min(19%, 30.5cqh);
+  }
+  .diploma {
+    --tilt: 5deg;
+    top: 76%; left: 79%; width: min(17.5%, 28cqh);
+  }
 
-    /* ─── Shared Styles ─────────────────────────────────────────────── */
-    .transition-anim {
-      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    #pdf-container {
-      top: 34%;
-      left: 34%;
-      width: 55%;
-      height: 85%;
-      transform: translate(-50%, -50%) scale(0.05);
-      transform-origin: center center;
-      will-change: transform, top, left, opacity;
-      backface-visibility: hidden;
-      z-index: 9;
-      opacity: 1;
-      visibility: hidden;
-      pointer-events: none;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-      border: 6px solid #6d4c41;
-    }
-
-    .pdf-inner-content {
-      height: 100%;
-      box-sizing: border-box;
-      background: #faf9f6;
-      overflow-y: auto;
-      overflow-x: hidden;
-      border-radius: 6px;
-      scrollbar-width: thin;
-      scrollbar-color: #999 transparent;
-    }
-
-    .pdf-inner-content img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    #close-resume {
-      position: absolute;
-      top: -20px;
-      right: -20px;
-      padding: 10px;
-      background: #6d4c41;
-      color: white;
-      border: none;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-      transition: all 0.2s ease;
-      z-index: 10;
-    }
-
-    #close-resume:hover {
-      background: #e63946;
-      transform: scale(1.05);
-    }
-
-    .fallback-text {
-      padding: 2rem;
-      text-align: center;
-      font-family: sans-serif;
-    }
-
-    #resume-btn { z-index: 40 !important; }
-
-    body.resume-view .interactive-element:not(#resume-btn) {
-      opacity: 0 !important;
-      transform: scale(0.5) translateY(200px) !important;
-      pointer-events: none !important;
-    }
-
-    body.resume-view #title-graphic {
-      opacity: 0 !important;
-      transform: translateY(-100px) !important;
-    }
-
-    body.resume-view #pdf-container {
-      visibility: visible !important;
-      pointer-events: auto !important;
-    }
-
-    body.transitioning-back #pdf-container {
-      visibility: visible !important;
-      pointer-events: none !important;
-    }
-
-    body.resume-view #resume-btn .hover-img {
-      opacity: 1 !important;
-      transform: scale(var(--hover-scale)) !important;
-    }
-
-    body.transitioning-back #resume-btn .hover-img {
-      opacity: 0 !important;
-      transform: scale(0.5) !important;
-      transition: opacity 0.15s ease, transform 0.15s ease !important;
-    }
-
-    /* ─── Portrait (Mobile) Layout ─────────────────────────────────── */
-    @media (orientation: portrait) {
-      .diorama {
-        max-width: none !important;
-        max-height: none !important;
-        width: 100vw !important;
-        height: var(--app-height, 100dvh) !important;
-        background-size: cover !important;
-        background-position: center bottom !important;
-        box-shadow: inset 0 0 80px 30px #f7eed7 !important;
-      }
-
-      #title-graphic {
-        top: 6% !important;
-        left: 10% !important;
-        width: 80% !important;
-      }
-
-      #person-graphic {
-        top: auto !important;
-        bottom: 3% !important;
-        left: 13% !important;
-        width: 80% !important;
-        transition: transform 0.3s ease-out, opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1) !important;
-      }
-
-      #resume-btn      { top: 13% !important; left: 50% !important; width: 42% !important; }
-      #btn-stuwork     { top: 13% !important; left:  8% !important; width: 40% !important; }
-      #btn-lessonplan  { top: 28% !important; left: 48% !important; width: 45% !important; }
-      #btn-video       { top: auto !important; left: 48% !important; bottom: 4% !important; width: 38% !important; }
-      #btn-philosophy  { top: 48% !important; left: 13% !important; width: 38% !important; }
-      #rec-btn         { top: 29% !important; left:  8% !important; width: 40% !important; }
-      #btn-credentials { top: 45% !important; left: 50% !important; width: 40% !important; }
-
-      /* PDF viewer — letter-size aspect ratio, no scroll.
-         Pre-positioned at animation start state to prevent rendering flash on real devices.
-         Animated props intentionally lack !important so @keyframes can override them. */
-      #pdf-container {
-        width: min(calc(100vw - 24px), calc((var(--app-height, 100dvh) - 40px) * 8.5 / 11)) !important;
-        height: auto !important;
-        aspect-ratio: 8.5 / 11 !important;
-        z-index: 50 !important;
-        top: 25%;
-        left: 71%;
-        transform: translate3d(-50%, -50%, 0) scale(0.15);
-        opacity: 0;
-        transition: none !important;
-      }
-
-      .pdf-inner-content {
-        overflow: hidden !important;
-        padding: 0 !important;
-      }
-
-      .pdf-inner-content img {
-        width: 100% !important;
-        height: 100% !important;
-        object-fit: cover !important;
-      }
-
-      body.resume-view #person-graphic {
-        opacity: 0 !important;
-        pointer-events: none !important;
-        transform: scale(0.5) translateY(200px) !important;
-        transition: transform 0.3s ease-out, opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1) !important;
-      }
-
-      #resume-btn .hover-img { display: none !important; }
-
-      body.resume-view #resume-btn { pointer-events: none !important; }
-
-      body.resume-view #pdf-container {
-        animation: mobilePdfOpen 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
-        z-index: 50 !important;
-      }
-
-      body.transitioning-back #pdf-container {
-        animation: mobilePdfClose 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
-        z-index: 50 !important;
-      }
-    }
-
-    /* ─── Landscape (Desktop) Resume View ───────────────────────────── */
-    @media (orientation: landscape) {
-      body.resume-view #resume-btn {
-        top: 4% !important;
-        left: 3% !important;
-        width: 15% !important;
-        transform: none !important;
-      }
-
-      body.resume-view #person-graphic {
-        left: 75% !important;
-        bottom: -2% !important;
-        width: 27% !important;
-        opacity: 0.9 !important;
-      }
-
-      body.resume-view #pdf-container {
-        animation: slideOutAndZoom 0.8s cubic-bezier(0.3, 0.1, 0.2, 1) forwards !important;
-      }
-
-      body.transitioning-back #pdf-container {
-        animation: zoomAndSlideIn 0.8s cubic-bezier(0.3, 0.1, 0.2, 1) forwards !important;
-      }
-    }
-
-    /* ─── Keyframes ─────────────────────────────────────────────────── */
-    @keyframes slideOutAndZoom {
-      0%   { top: 34%; left: 34%; transform: translate(-50%, -50%) scale(0.05) rotate(5deg); z-index: 9; }
-      100% { top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1) rotate(0deg); z-index: 30; }
-    }
-
-    @keyframes zoomAndSlideIn {
-      0%   { top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1) rotate(0deg); z-index: 30; }
-      100% { top: 34%; left: 34%; transform: translate(-50%, -50%) scale(0.05) rotate(5deg); z-index: 9; }
-    }
-
-    @keyframes mobilePdfOpen {
-      0%  { top: 25%; left: 71%; transform: translate3d(-50%, -50%, 0) scale(0.15); opacity: 0; }
-      30% { opacity: 0.9; }
-      100% { top: 50%; left: 50%; transform: translate3d(-50%, -50%, 0) scale(1); opacity: 1; }
-    }
-
-    @keyframes mobilePdfClose {
-      0%  { top: 50%; left: 50%; transform: translate3d(-50%, -50%, 0) scale(1); opacity: 1; }
-      70% { opacity: 0.1; }
-      100% { top: 25%; left: 71%; transform: translate3d(-50%, -50%, 0) scale(0.15); opacity: 0; }
-    }
-  </style>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const syncViewportHeight = () => {
-        const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
-        document.documentElement.style.setProperty('--app-height', `${viewportHeight}px`);
-      };
-
-      syncViewportHeight();
-      window.addEventListener('resize', syncViewportHeight);
-      window.visualViewport?.addEventListener('resize', syncViewportHeight);
-      window.visualViewport?.addEventListener('scroll', syncViewportHeight);
-
-      const fadeOverlay = document.getElementById('white-fade-overlay');
-      if (fadeOverlay) setTimeout(() => { fadeOverlay.style.opacity = '0'; }, 50);
-
-      const resumeBtn = document.getElementById('resume-btn');
-      const closeResumeBtn = document.getElementById('close-resume');
-      const pdfContainer = document.getElementById('pdf-container');
-      const isMobile = () => window.innerHeight > window.innerWidth;
-
-      if (resumeBtn && closeResumeBtn && pdfContainer) {
-        const closeResumeView = () => {
-          document.body.classList.remove('resume-view');
-          document.body.classList.add('transitioning-back');
-          if (isMobile()) {
-            resumeBtn.style.removeProperty('opacity');
-            resumeBtn.style.removeProperty('transform');
-            setTimeout(() => resumeBtn.style.removeProperty('transition'), 750);
-          }
-          setTimeout(() => document.body.classList.remove('transitioning-back'), 800);
-        };
-
-        resumeBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          if (document.body.classList.contains('resume-view')) {
-            closeResumeView();
-          } else {
-            if (isMobile()) {
-              resumeBtn.style.setProperty('transition', 'opacity 0.7s cubic-bezier(0.2,0.5,0.2,1), transform 0.7s cubic-bezier(0.2,0.8,0.2,1)', 'important');
-              requestAnimationFrame(() => {
-                resumeBtn.style.setProperty('opacity', '0', 'important');
-                resumeBtn.style.setProperty('transform', 'translate(-20%, 80%) scale(2)', 'important');
-              });
-            }
-            document.body.classList.add('resume-view');
-          }
-        });
-
-        closeResumeBtn.addEventListener('click', closeResumeView);
-
-        document.addEventListener('click', (e) => {
-          if (document.body.classList.contains('resume-view')) {
-            if (!pdfContainer.contains(e.target) && !resumeBtn.contains(e.target)) {
-              closeResumeView();
-            }
-          }
-        });
-      }
-
-      const interactiveElements = document.querySelectorAll('.interactive-element');
-      const isTouchDevice =
-        window.matchMedia('(hover: none), (pointer: coarse)').matches ||
-        navigator.maxTouchPoints > 0;
-
-      if (!isTouchDevice) {
-        let mouseX = 0, mouseY = 0;
-        let rafPending = false;
-
-        let elementCenters = [];
-        const cacheElementCenters = () => {
-          elementCenters = Array.from(interactiveElements).map(el => {
-            const rect = el.getBoundingClientRect();
-            return { el, cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2 };
-          });
-        };
-        cacheElementCenters();
-        window.addEventListener('resize', cacheElementCenters);
-
-        const runPhysics = () => {
-          rafPending = false;
-          if (document.body.classList.contains('resume-view')) return;
-
-          const isHovering = document.body.classList.contains('hovering-link');
-
-          elementCenters.forEach(({ el, cx, cy }) => {
-            if (isHovering) {
-              el.style.setProperty('--pull-x', '0px');
-              el.style.setProperty('--pull-y', '0px');
-              el.style.setProperty('--pull-scale', '1');
-              return;
-            }
-
-            const dx = mouseX - cx;
-            const dy = mouseY - cy;
-            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-            const influenceRadius = 600;
-            let pullX = 0, pullY = 0, pullScale = 1;
-
-            if (dist < influenceRadius) {
-              const strength = Math.pow(1 - (dist / influenceRadius), 2);
-              const intensity = 25;
-              pullX = (dx / dist) * (strength * intensity);
-              pullY = (dy / dist) * (strength * intensity);
-              pullScale = 1 + (strength * 0.05);
-            }
-
-            el.style.setProperty('--pull-x', `${pullX}px`);
-            el.style.setProperty('--pull-y', `${pullY}px`);
-            el.style.setProperty('--pull-scale', pullScale);
-          });
-        };
-
-        document.addEventListener('mousemove', (e) => {
-          mouseX = e.clientX;
-          mouseY = e.clientY;
-          if (!rafPending) {
-            rafPending = true;
-            requestAnimationFrame(runPhysics);
-          }
-        });
-
-        interactiveElements.forEach(el => {
-          el.addEventListener('mouseenter', () => {
-            document.body.classList.add('hovering-link');
-            const groupClass = Array.from(el.classList).find(c => c.startsWith('group-'));
-            if (!groupClass) return;
-
-            const groupEls = document.querySelectorAll('.' + groupClass);
-            const rectHovered = el.getBoundingClientRect();
-            const centerX = rectHovered.left + rectHovered.width / 2;
-            const centerY = rectHovered.top + rectHovered.height / 2;
-
-            groupEls.forEach(otherEl => {
-              if (otherEl !== el) {
-                const rectOther = otherEl.getBoundingClientRect();
-                const dx = (rectOther.left + rectOther.width / 2) - centerX;
-                const dy = (rectOther.top + rectOther.height / 2) - centerY;
-                const distance = Math.sqrt(dx * dx + dy * dy) || 1;
-                const pushDistance = 45;
-                otherEl.style.setProperty('--repel-x', `${(dx / distance) * pushDistance}px`);
-                otherEl.style.setProperty('--repel-y', `${(dy / distance) * pushDistance}px`);
-                otherEl.style.setProperty('--repel-scale', '0.75');
-              }
-            });
-          });
-
-          el.addEventListener('mouseleave', () => {
-            document.body.classList.remove('hovering-link');
-            const groupClass = Array.from(el.classList).find(c => c.startsWith('group-'));
-            if (!groupClass) return;
-
-            document.querySelectorAll('.' + groupClass).forEach(otherEl => {
-              if (otherEl !== el) {
-                otherEl.style.setProperty('--repel-x', '0px');
-                otherEl.style.setProperty('--repel-y', '0px');
-                otherEl.style.setProperty('--repel-scale', '1');
-              }
-            });
-          });
-        });
-      }
-
-      const fadeTransitionLinks = [
-        document.getElementById('rec-btn'),
-        document.getElementById('btn-lessonplan')
-      ].filter(Boolean);
-
-      fadeTransitionLinks.forEach((link) => {
-        link.addEventListener('click', (e) => {
-          e.preventDefault();
-          const targetHref = link.getAttribute('href');
-          document.body.style.pointerEvents = 'none';
-          fadeOverlay.style.opacity = '1';
-          setTimeout(() => { window.location.href = targetHref; }, 150);
-        });
-      });
-    });
-  </script>
-</body>
-</html>
+  /* Leave space for the portrait between the two lower patches on square screens. */
+  @media (max-aspect-ratio: 5/4) {
+    h1 { top: 5%; width: 64%; }
+    h1 span { font-size: 3.2cqw; }
+    .notebook { top: 43%; left: 15%; width: min(20%, 24cqh); }
+    .cv { top: 41%; left: 35%; width: 13.5%; }
+    .book { top: 42%; left: 77%; width: 24%; }
+    .easel { top: 76%; left: 19%; width: 18%; }
+    .diploma { top: 75%; left: 81%; width: 21%; }
+    .portrait { width: min(42%, 46cqh); }
+    .portrait span { font-size: min(3.35cqw, 3.7cqh); }
+  }
+  /* On portrait tablets the book and notebook sit above the other pieces. */
+  @media (max-aspect-ratio: 7/8) {
+    h1 { top: 7.5%; width: 68%; left: 51.8%; }
+    h1 span { font-size: 3.6cqw; }
+    .notebook { top: 39%; left: 22%; width: 24%; }
+    .book { top: 38.5%; left: 71%; width: min(31%, 25cqh); }
+    .easel { top: 66%; left: 15%; width: 21%; }
+    .cv { top: 61.5%; left: 84%; width: min(16%, 12.2cqh); }
+    .diploma { top: 80.5%; left: 81%; width: min(23%, 19cqh); }
+    .portrait { width: 47%; }
+    .portrait span { font-size: 3.8cqw; }
+  }
+  @media (max-aspect-ratio: 2/3) {
+    h1 { top: 8%; left: 50%; width: min(92%, 46cqh); }
+    h1 span { font-size: min(5.1cqw, 2.6cqh); margin-top: .23em; }
+    h1 span::before, h1 span::after { width: 1.4em; }
+    .notebook { top: 36.5%; left: 25%; width: min(35%, 17cqh); }
+    .book { top: 36%; left: 73%; width: min(43%, 21cqh); }
+    .easel { top: 59%; left: 21%; width: min(31%, 16cqh); }
+    .cv { top: 56.5%; left: 79%; width: min(27%, 12.5cqh); }
+    .diploma { top: 74%; left: 79%; width: min(34%, 18cqh); }
+    .portrait { width: min(68%, 33cqh); left: 43%; bottom: 1.5%; }
+    .portrait span { font-size: min(5.5cqw, 2.7cqh); }
+  }
+  @media (max-aspect-ratio: 1/2) {
+    h1 { top: 9%; }
+  }
+</style>

@@ -1,46 +1,52 @@
 ---
-import { Image } from 'astro:assets';
-const { id, href, top, bottom, left, right, width, alt, imgSrc, hoverImgSrc, group, hoverScale = 1.2, rotation = '0deg', brightness = 1.05 } = Astro.props;
+import { getImage } from 'astro:assets';
+import patches from '../assets/materials/patches.png';
 
-// BASE_URL has no trailing slash; href has a leading slash — concatenate directly
-const resolvedHref = href.startsWith('/') ? `${import.meta.env.BASE_URL}${href}` : href;
-
-const positionStyles = [
-  top ? `top: ${top}` : '',
-  bottom ? `bottom: ${bottom}` : '',
-  left ? `left: ${left}` : '',
-  right ? `right: ${right}` : ''
-].filter(Boolean).join('; ');
+// Each piece is a window onto the same transparent embroidery sheet.
+// Bounds include the loose fibers around the edges (left, top, width, height).
+const bounds = {
+  notebook: [56, 23, 394, 480],
+  resume: [606, 49, 325, 434],
+  easel: [1067, 27, 427, 474],
+  book: [26, 569, 463, 412],
+  diploma: [529, 599, 478, 341],
+} as const;
+interface Props {
+  piece: keyof typeof bounds;
+  href?: string;
+  label?: string;
+}
+const { piece, href, label } = Astro.props;
+const sheet = await getImage({ src: patches, format: 'webp', quality: 93 });
+const [x, y, width, height] = bounds[piece];
+const scale = `${100 * patches.width / width}% ${100 * patches.height / height}%`;
+const offset = `${100 * x / (patches.width - width)}% ${100 * y / (patches.height - height)}%`;
+const Tag = href ? 'a' : 'span';
 ---
-<a id={id} href={resolvedHref} class={`diorama-element interactive-element ${group || ''}`} style={`${positionStyles}; width: ${width}; --hover-scale: ${hoverScale}; --rotation: ${rotation}; --brightness: ${brightness}; display: block; z-index: 10; text-decoration: none;`}>
-  <Image src={imgSrc} alt={alt} loading="eager" fetchpriority="high" class="base-img" style="width: 100%; height: auto; display: block; position: relative; z-index: 2; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);" />
-  <Image src={hoverImgSrc} alt={`${alt} Hover`} loading="eager" fetchpriority="high" class="hover-img" style="width: 100%; height: auto; position: absolute; top: 0; left: 0; z-index: 1; opacity: 0; transform: scale(0.5); transition: opacity 0.15s ease, transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);" />
-</a>
+<Tag class="patch" href={href} data-resume={piece === 'resume' ? '' : undefined} aria-label={label} aria-hidden={!href || undefined}>
+  <span style={{
+    aspectRatio: `${width}/${height}`,
+    background: `url("${sheet.src}") ${offset} / ${scale} no-repeat`,
+  }}></span>
+</Tag>
 
 <style>
-  .interactive-element {
-    transform: translate(calc(var(--pull-x, 0px) + var(--repel-x, 0px)), calc(var(--pull-y, 0px) + var(--repel-y, 0px))) scale(calc(var(--repel-scale, 1) * var(--pull-scale, 1))) rotate(var(--rotation, 0deg));
-    transition: transform 0.3s ease-out,
-                top 0.6s cubic-bezier(0.4, 0, 0.2, 1),
-                left 0.6s cubic-bezier(0.4, 0, 0.2, 1),
-                width 0.8s cubic-bezier(0.4, 0, 0.2, 1),
-                opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-    filter:
-      drop-shadow(3px 2px 1px rgba(0, 0, 0, 0.8))
-      drop-shadow(10px 7px 4px rgba(0, 0, 0, 0.55))
-      drop-shadow(20px 16px 6px rgba(0, 0, 0, 0.15));
+  .patch, .patch span { display: block; }
+  .patch { border-radius: 12%; transform: rotate(var(--tilt, 0deg)); }
+  .patch span {
+    filter: drop-shadow(.06em .14em .075em #2b1406c2)
+      drop-shadow(.22em .3em .19em #351a099b) drop-shadow(.79em 1.02em .46em #53260d80);
   }
-
-  .base-img, .hover-img {
-    filter: brightness(var(--brightness)) contrast(1.1) saturate(1.2) sepia(0.1);
-  }
-
-  .interactive-element:hover .hover-img {
-    opacity: 1 !important;
-    transform: scale(var(--hover-scale)) !important;
-  }
-  
-  .interactive-element:hover .base-img {
-    transform: scale(1.05);
+  @media (prefers-reduced-motion: no-preference) {
+    a { transition: transform .33s var(--ease); }
+    a span { transition: filter .33s var(--ease); }
+    @media (hover: hover) {
+      a.patch:hover { transform: translateY(-4%) rotate(calc(var(--tilt) * .52)) scale(1.08); }
+      a.patch:hover span {
+        filter: brightness(1.05) drop-shadow(.13em .32em .22em #31170868)
+          drop-shadow(.6em .9em .44em #3e1b0773) drop-shadow(1em 1.35em .8em #46270d73);
+      }
+    }
+    a.patch:active { transform: translateY(1%) rotate(var(--tilt)) scale(.97); }
   }
 </style>

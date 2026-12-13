@@ -1,616 +1,536 @@
 ---
-import '../styles/global.css';
-
-const SmartCookiePath = `${import.meta.env.BASE_URL}/assets/PDFs/SmartCookie.pdf`;
-const MathPath = `${import.meta.env.BASE_URL}/assets/PDFs/Math.pdf`;
-const SocialStudiesPath = `${import.meta.env.BASE_URL}/assets/PDFs/SocialStudies.pdf`;
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { lessons } from '../data/lessons';
+import InteractiveElement from '../components/InteractiveElement.astro';
 ---
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}/favicon.png`} />
-  <title>Lesson Plan - Ms. Qiao</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
-</head>
-<body>
-  <div id="white-fade-overlay" style="position: fixed; inset: 0; background: white; z-index: 9999; pointer-events: none; opacity: 1; transition: opacity 0.8s ease-out;"></div>
-  
-  <a href={import.meta.env.BASE_URL} class="back-button interactive-element" aria-label="Back to Desk">
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-    </svg>
-  </a>
+<Layout
+  title="Lesson plans"
+  description="Explore Cici Qiao’s second-grade lessons in reading, math and social studies, with complete plans available as PDFs."
+>
+  <main class="binder">
+    <div class="index">
+      <div class="title">
+        <h1>Lesson plans</h1>
+        <span class="book"><InteractiveElement piece="book" /></span>
+      </div>
 
-  <main class="binder-wrapper">
-    <div class="binder-main">
-      <div class="spine">
-        <div class="hole"></div>
-        <div class="hole"></div>
-        <div class="hole"></div>
+      <div class="subjects" role="tablist" aria-label="Subject" hidden>
+        {lessons.map(({ id, subject, artwork }) => (
+          <button id={`tab-${id}`} role="tab" aria-controls={id}>
+            <Image src={artwork} alt="" width={320} loading="eager" />
+            <span>{subject}</span>
+          </button>
+        ))}
       </div>
-      
-      <div class="content-area">
-        <div class="page active" id="page-1" role="tabpanel" aria-labelledby="tab-1">
-          <div class="pdf-viewer" data-url={SmartCookiePath}>
-            <div class="pdf-loading">Loading Reading & SEL Lesson...</div>
-            <div class="pdf-render-container"></div>
+
+      {lessons.map(({ id, title, description, url }) => (
+        <div class="lesson" id={id}>
+          <h2 id={`title-${id}`}>{title}</h2>
+          <p>{description}</p>
+          <div class="actions">
+            <a class="button ribbon" href={url} aria-label={`Open PDF for ${title}`}>Open PDF</a>
+            {id === 'math' && <a class="vote" href={`${import.meta.env.BASE_URL}/#activity`}>Try the lunch vote</a>}
           </div>
         </div>
-        <div class="page" id="page-2" role="tabpanel" aria-labelledby="tab-2" aria-hidden="true" inert>
-          <div class="pdf-viewer" data-url={MathPath}>
-            <div class="pdf-loading">Loading Math Lesson...</div>
-            <div class="pdf-render-container"></div>
-          </div>
-        </div>
-        <div class="page" id="page-3" role="tabpanel" aria-labelledby="tab-3" aria-hidden="true" inert>
-          <div class="pdf-viewer" data-url={SocialStudiesPath}>
-            <div class="pdf-loading">Loading Social Studies Unit...</div>
-            <div class="pdf-render-container"></div>
-          </div>
-        </div>
-      </div>
+      ))}
     </div>
-    
-    <div class="tabs-container" role="tablist" aria-orientation="vertical">
-      <div class="active-bloom"></div>
-      
-      <button class="binder-tab tab-pink active interactive-element" id="tab-1" role="tab" aria-selected="true" aria-controls="page-1" data-target="page-1">
-        <span>Reading & SEL Lesson: <i>The Smart Cookie</i></span>
-      </button>
-      <button class="binder-tab tab-green interactive-element" id="tab-2" role="tab" aria-selected="false" aria-controls="page-2" data-target="page-2">
-        <span>Math Lesson (3 Days): Bar Graphs (TPA)</span>
-      </button>
-      <button class="binder-tab tab-blue interactive-element" id="tab-3" role="tab" aria-selected="false" aria-controls="page-3" data-target="page-3">
-        <span>Social Studies Unit: “Why Do People March?” (UbD)</span>
-      </button>
+
+    <div class="binding" aria-hidden="true">
+      <svg width="0" height="0" style="position:absolute">
+        <defs>
+          <radialGradient id="punch" cx=".5" cy=".6" r=".6">
+            <stop stop-color="#362b1f" />
+            <stop offset=".62" stop-color="#160f0b" />
+            <stop offset=".83" stop-color="#796950" />
+            <stop offset="1" stop-color="#d9c6a3" />
+          </radialGradient>
+          <linearGradient id="chrome">
+            <stop stop-color="#635644" />
+            <stop offset=".09" stop-color="#fcf9ef" />
+            <stop offset=".15" stop-color="#bcc2c4" />
+            <stop offset=".27" stop-color="#696355" />
+            <stop offset=".31" stop-color="#414043" />
+            <stop offset=".4" stop-color="#c6cdd0" />
+            <stop offset=".48" stop-color="#f0e7d6" />
+            <stop offset=".5" stop-color="#67635e" />
+            <stop offset=".52" stop-color="#e1dfd3" />
+            <stop offset=".64" stop-color="#fffbf1" />
+            <stop offset=".78" stop-color="#a3a7a7" />
+            <stop offset=".9" stop-color="#645a4b" />
+            <stop offset="1" stop-color="#d2c5b1" />
+          </linearGradient>
+          <g id="loop">
+            <circle cx="13" cy="28" r="11" fill="url(#punch)" stroke="#fffae4" stroke-width="1.5" />
+            <circle cx="87" cy="28" r="11" fill="url(#punch)" stroke="#fffae4" stroke-width="1.5" />
+            <g fill="none" stroke-linecap="round">
+              <path d="M13 28Q16 15 50 15T87 28" stroke="#413827" stroke-width="12" />
+              <path d="M13 27Q16 14 50 14T87 27" stroke="#7a766c" stroke-width="11" />
+              <path d="M13 26Q16 13 50 13T87 26" stroke="url(#chrome)" stroke-width="8" />
+              <path d="M12 26Q16 11 50 11T88 26" stroke="#fffdf2" stroke-opacity=".88" stroke-width="2.2" />
+              <path d="M14 28Q17 16 50 16T86 28" stroke="#302815" stroke-opacity=".65" stroke-width="1.4" />
+              <path d="M50 9v10" stroke="#36271d" stroke-width="1.2" />
+            </g>
+          </g>
+        </defs>
+      </svg>
+      {[1, 2, 3].map(() => (
+        <svg class="ring" viewBox="0 0 100 44"><use href="#loop" /></svg>
+      ))}
+    </div>
+
+    <div class="reader" hidden>
+      <div class="tools">
+        <span role="status"></span>
+        <button id="zoom" aria-controls="pages" disabled>Zoom in</button>
+      </div>
+      <div class="viewport" role="region" tabindex="0" aria-label="Lesson preview">
+        <div id="pages"></div>
+      </div>
     </div>
   </main>
+</Layout>
 
-  <style is:global>
-    body {
-      background-color: #fafafa;
-      margin: 0;
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-      overflow: hidden;
-      padding: 20px;
+<script>
+  import type { PDFDocumentLoadingTask } from 'pdfjs-dist';
+  import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+
+  const subjects = document.querySelector<HTMLElement>('.subjects')!;
+  const tabs = Array.from(subjects.querySelectorAll('button'));
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')!)!);
+  const reader = document.querySelector<HTMLElement>('.reader')!;
+  const status = reader.querySelector<HTMLElement>('[role="status"]')!;
+  const zoom = reader.querySelector<HTMLButtonElement>('#zoom')!;
+  const viewer = reader.querySelector<HTMLElement>('.viewport')!;
+  const pages = document.getElementById('pages')!;
+
+  // Keep the same line in view when enlarging a page.
+  zoom.addEventListener('click', () => {
+    const offset = viewer.scrollTop / pages.offsetHeight;
+    const enlarged = pages.classList.toggle('enlarged');
+    zoom.textContent = enlarged ? 'Fit width' : 'Zoom in';
+    viewer.scrollTo(0, offset * pages.offsetHeight);
+  });
+
+  let task: PDFDocumentLoadingTask | undefined;
+  let revision = 0;
+
+  async function preview(url: string) {
+    // Superseded loads can finish after another subject has been selected.
+    const current = ++revision;
+    void task?.destroy();
+    task = undefined;
+    pages.replaceChildren();
+    pages.classList.remove('enlarged');
+    zoom.textContent = 'Zoom in';
+    zoom.disabled = true;
+    status.textContent = 'Loading preview…';
+
+    try {
+      const { GlobalWorkerOptions, getDocument } = await import('pdfjs-dist');
+      if (current !== revision) return;
+      GlobalWorkerOptions.workerSrc = workerUrl;
+      task = getDocument(url);
+      const pdf = await task.promise;
+      const width = Math.min(1650, Math.max(1200, pages.clientWidth * window.devicePixelRatio));
+
+      for (let number = 1; number <= pdf.numPages; number++) {
+        const page = await pdf.getPage(number);
+        if (current !== revision) return;
+        const scale = width / page.getViewport({ scale: 1 }).width;
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        canvas.setAttribute('aria-label', `Page ${number} of ${pdf.numPages}`);
+        const canvasContext = canvas.getContext('2d')!;
+        const [, text] = await Promise.all([
+          page.render({ canvasContext, viewport }).promise,
+          page.getTextContent(),
+        ]);
+        if (current !== revision) return;
+        canvas.textContent = text.items.map(item => 'str' in item ? item.str : '').join(' ');
+        pages.append(canvas);
+        if (number === 1) {
+          status.textContent = `${pdf.numPages} pages`;
+          zoom.disabled = false;
+        }
+        page.cleanup();
+      }
+    } catch {
+      if (current === revision) status.textContent = 'Preview unavailable. Choose Open PDF.';
     }
+  }
 
-    .back-button {
-      position: fixed;
-      top: 24px;
-      left: 24px;
-      z-index: 150;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      background: rgba(255, 255, 255, 0.5);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-      color: #959595ff;
-      border-radius: 50%;
-      border: none;
-      box-shadow: 
-        3px 2px 10px rgba(0,0,0,0.3),
-        inset 0 1px 0 rgba(255,255,255,0.2);
-      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  function select(index: number) {
+    const panel = panels[index];
+    viewer.scrollTo(0, 0);
+    if (tabs[index].getAttribute('aria-selected') === 'true') return;
+
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
+    });
+
+    viewer.setAttribute('aria-labelledby', `title-${panel.id}`);
+    void preview(panel.querySelector('a')!.href);
+  }
+
+  function fromHash() {
+    select(Math.max(0, panels.findIndex(panel => panel.id === location.hash.slice(1))));
+  }
+
+  tabs.forEach((tab, index) => {
+    const panel = panels[index];
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tab.id);
+    tab.addEventListener('click', () => {
+      history.replaceState(history.state, '', `#${panel.id}`);
+      select(index);
+    });
+    tab.addEventListener('keydown', event => {
+      let next: number;
+      switch (event.key) {
+        case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+        case 'ArrowRight': next = (index + 1) % tabs.length; break;
+        case 'Home': next = 0; break;
+        case 'End': next = tabs.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
+    });
+  });
+
+  subjects.hidden = false;
+  reader.hidden = false;
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+</script>
+
+<style>
+  /* The cloth extends past the paper stack. Its selvedge is stitched on both covers. */
+  .binder {
+    --board: clamp(18px, 1.7vw, 26px);
+    --rail: clamp(15px, 1.3vw, 22px);
+    --loop: clamp(76px, 7vw, 110px);
+    --hinge: 90deg;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--rail) minmax(0, 1fr);
+    width: min(90rem, 100% - 2 * var(--gutter));
+    margin: 0 auto var(--gutter);
+    padding: var(--board);
+    border-radius: 18px;
+    background:
+      repeating-linear-gradient(125deg, #fff1 0 1px, #10213e30 1px 3px, transparent 3px 4px),
+      var(--weave) center / 260px,
+      var(--denim);
+    background-blend-mode: normal, multiply, normal;
+    box-shadow:
+      inset 2px 2px 3px #ffffff60, inset -2px -3px 4px #0e182ca6,
+      1px 4px 0 #182235, 2px 7px 5px #25140599, 6px 17px 25px #32241e59;
+  }
+  .binder::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--board) * .35);
+    border: 2px dashed #efdcb89c;
+    border-radius: 12px;
+    filter: drop-shadow(0 1px 1px #0e111f);
+    pointer-events: none;
+  }
+  .binder [hidden] { display: none; }
+
+  .index, .reader {
+    position: relative;
+    isolation: isolate;
+  }
+  .index::before, .reader::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: -1.2% -1.6%;
+    background: var(--stationery) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 1px .5px #a49376) drop-shadow(0 2px .25px #fbf4df)
+      drop-shadow(0 3px .35px #c4b399) drop-shadow(2px 6px 4px #140f0ac9);
+  }
+  .index::after, .reader::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--fold), #4f321963, #7c582c24 2.7%, #fff9eb52 8%, transparent 17%);
+    pointer-events: none;
+    mask: var(--stationery) center / 103% 102% no-repeat;
+  }
+  .index {
+    --fold: calc(var(--hinge) + 180deg);
+    --edge: clamp(24px, 3.8vw, 72px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(16px, 3svh, 40px) calc(var(--loop) * .62) clamp(30px, 4svh, 48px) var(--edge);
+  }
+  .index::before {
+    background:
+      linear-gradient(90deg, transparent calc(var(--edge) * .7), #bc565640 0 calc(var(--edge) * .7 + 1px), transparent 0),
+      repeating-linear-gradient(transparent 0 calc(1.62em - 1px), #4785b026 0 1.62em),
+      var(--stationery) center / 100% 100% no-repeat;
+  }
+
+  /* The catches cast onto both leaves, with a narrow polished channel between. */
+  .binding {
+    z-index: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: clamp(56px, 10svh, 120px);
+    pointer-events: none;
+    background: linear-gradient(var(--hinge), #191613, #867865 15%, #e8e0cc 26%, #b2ae9f 49%, #837b70 70%, #28221c 93%);
+    box-shadow: inset 0 0 5px #1e1b16;
+  }
+  .ring {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    width: var(--loop);
+    max-width: none;
+    overflow: visible;
+    filter: drop-shadow(0 2px 1px #2a190c73) drop-shadow(3px 5px 3px #2a190c45);
+  }
+
+  .title, .subjects, .actions, .tools {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .title {
+    gap: .5rem;
+    margin-bottom: clamp(12px, 3svh, 32px);
+  }
+  .title h1 {
+    color: var(--denim);
+    transform: rotate(-2deg);
+  }
+  .title .book {
+    width: min(17%, 10svh, 6.5rem);
+    font-size: 9px;
+    transform: rotate(7deg);
+  }
+  .subjects { gap: clamp(8px, 1vw, 20px); }
+  .subjects button {
+    --label: #f3dcb1;
+    --thread: #8c522897;
+    flex: 1 1 0;
+    min-width: 0;
+    color: var(--ink);
+    font-size: var(--small);
+    line-height: 1.1;
+    font-weight: 800;
+    transform: rotate(-2deg);
+  }
+  .subjects button:nth-child(2) { transform: rotate(2.5deg); }
+  .subjects button:nth-child(3) { transform: rotate(-1deg); }
+  .subjects img {
+    width: 92%;
+    height: clamp(88px, 17svh, 188px);
+    object-fit: contain;
+    margin: 0 auto .5rem;
+    filter: drop-shadow(1px 3px 1px #280e0861) drop-shadow(2px 5px 4px #3c251439);
+  }
+  .subjects span, .tools button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    padding: 8px;
+    border-radius: 7px;
+    background: var(--weave) center / 210px, var(--label);
+    background-blend-mode: multiply;
+    box-shadow:
+      inset 1px 2px 2px #fff6, inset -1px -2px 2px #45230f61,
+      0 1px 1px #31190aad, 1px 4px 4px #30180950;
+    text-shadow: 0 1px #ffffff62;
+  }
+  .subjects span::after, .tools button::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1.5px dashed var(--thread);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .subjects [aria-selected="true"] {
+    --label: var(--denim);
+    --thread: #fff4cd;
+    color: var(--paper);
+  }
+  .subjects [aria-selected="true"] span {
+    text-shadow: 0 1px 1px #15121d;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+  .subjects [aria-selected="true"] img { transform: translateY(-4%) scale(1.12); }
+
+  .lesson {
+    position: relative;
+    scroll-margin-top: 100svh;
+    margin-top: clamp(26px, 4.5svh, 56px);
+  }
+  .lesson h2 {
+    font: 700 clamp(1.9rem, 2.6vw, 2.55rem)/1.05 var(--hand);
+    color: var(--accent);
+  }
+  .lesson p {
+    margin: .7rem 0 1.3rem;
+    text-wrap: pretty;
+    font: 400 var(--body)/1.62 Kalam, var(--hand);
+    color: var(--denim);
+  }
+  .actions {
+    justify-content: start;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+  }
+  .vote {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--denim);
+    text-decoration: underline;
+    text-underline-offset: .15em;
+    font: 700 var(--lead)/1.1 var(--hand);
+    transform: rotate(-2deg);
+  }
+  .vote:hover { color: var(--accent); }
+
+  .reader {
+    --fold: var(--hinge);
+    --pad: calc(var(--loop) * .39);
+    min-height: clamp(33rem, 100svh - var(--bar) - var(--board) * 2 - var(--gutter), 63rem);
+  }
+  .tools {
+    z-index: 1;
+    padding: 12px 0 0 calc(var(--pad) + 1rem);
+    gap: .5rem;
+    color: var(--denim);
+    font: 650 var(--lead)/1.05 var(--hand);
+  }
+  .tools button {
+    --thread: #824714ad;
+    --label: #f5c56f;
+    min-width: 5em;
+    margin-right: -6px;
+    color: var(--ink);
+    white-space: nowrap;
+    transform: rotate(1.5deg);
+  }
+  .tools button:disabled { visibility: hidden; }
+  .viewport {
+    position: absolute;
+    inset: 68px 6px 10px var(--pad);
+    overflow: auto;
+    overflow-anchor: none;
+    scrollbar-color: #94785a78 transparent;
+    scrollbar-width: thin;
+    mix-blend-mode: multiply;
+  }
+  #pages {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  #pages.enlarged { width: 180%; }
+  #pages :global(canvas) {
+    display: block;
+    width: 100%;
+    height: auto;
+    box-shadow: 0 2px 4px #56341838;
+  }
+
+  /* On a phone the binder opens vertically, keeping each page full width. */
+  @media (max-width: 52rem) {
+    .binder {
+      --hinge: 180deg;
+      --board: 12px;
+      --loop: 68px;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto var(--rail) auto;
+      width: calc(100% - 20px);
     }
-
-    .back-button svg {
-      width: 24px;
-      height: 24px;
+    .binder::before { border-width: 1px; }
+    .index {
+      --edge: clamp(14px, 5vw, 40px);
+      padding: 1rem var(--edge) 44px;
     }
-
-    .back-button:hover, .back-button:focus-visible {
-      transform: scale(1.1);
-      background: rgba(255, 255, 255, 0.95);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-      outline: none;
+    .index::before {
+      background: repeating-linear-gradient(transparent 0 calc(1.62em - 1px), #4785b026 0 1.62em),
+        var(--stationery) center / 100% 100% no-repeat;
     }
-
-    .binder-wrapper {
-      position: relative;
-      width: 85vw;
-      max-width: 1100px;
-      height: 80vh;
-      display: flex;
-      align-items: stretch;
-      margin-top: -20px; 
-      filter: 
-        drop-shadow(10px 7px 5px rgba(0,0,0,0.65))
-        drop-shadow(20px 14px 10px rgba(0,0,0,0.15));
-      animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    .title { margin-bottom: .5rem; }
+    .title .book { width: min(19%, 4.5rem); }
+    .subjects img { height: min(24vw, 140px); }
+    .subjects span { min-height: 54px; padding-inline: 4px; }
+    .lesson { margin-top: 1.25rem; }
+    .lesson p { margin: .5rem 0 1rem; }
+    .binding {
+      flex-direction: row;
+      padding: 0 4%;
     }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
+    .ring { transform: rotate(90deg); }
+    .reader {
+      --pad: 22px;
+      min-height: max(25rem, 76svh);
     }
+    .tools { padding: 32px 0 0 16px; }
+    .viewport { inset: 90px 3px 6px; }
+    #pages.enlarged { width: 230%; }
+  }
+  @media (max-width: 23rem) {
+    .subjects { gap: 5px; }
+    .subjects span { font-size: .9rem; }
+    .actions { gap: .5rem; }
+  }
 
-    .binder-main {
-      flex-grow: 1;
-      background: transparent;
-      border-radius: 20px 0 0 20px;
-      display: flex;
-      position: relative;
-      z-index: 2;
-      border: 1px solid rgba(0, 0, 0, 0.05);
-      border-right: none;
-      box-shadow: 
-        inset 0 1px 1px rgba(255,255,255,1),
-        inset 0 -1px 1px rgba(0,0,0,0.02);
+  /* All three plans and their direct links are readable without JavaScript. */
+  .binder:has(.reader[hidden]) {
+    max-width: 48rem;
+    grid-template: auto / 1fr;
+  }
+  .binder:has(.reader[hidden]) .binding { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .subjects img, .tools button {
+      transition: transform 240ms var(--ease);
     }
-
-    .binder-main::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 32px;
-      transform: translate(-50%, -50%);
-      width: 100px;
-      height: 95%;
-      filter: blur(50px);
-      transition: all 0.6s ease;
-      z-index: -1;
-      opacity: 0;
-      pointer-events: none;
+    .subjects button:hover img, .subjects button:focus-visible img {
+      transform: translateY(-6%) rotate(-4deg) scale(1.12);
     }
-
-    .binder-wrapper:has(#tab-1.active) .binder-main::before { 
-      opacity: 0.15; 
-      background: rgb(255, 0, 132); 
+    .subjects button:active img { transform: scale(.96); }
+    .tools button:hover { transform: translateX(4px) rotate(2deg); }
+    .tools button:active { transform: scale(.96); }
+    .title h1, .title .book, .subjects button, .lesson > *, .tools > * {
+      animation: settle 560ms var(--ease) backwards;
     }
-    .binder-wrapper:has(#tab-2.active) .binder-main::before { 
-      opacity: 0.15; 
-      background: rgb(0, 255, 94); 
-    }
-    .binder-wrapper:has(#tab-3.active) .binder-main::before { 
-      opacity: 0.15; 
-      background: rgb(0, 119, 255); 
-    }
-
-    .spine {
-      width: 64px;
-      background: rgba(255, 255, 255, 0.5); 
-      border-right: 1px solid rgba(255, 255, 255, 0.5);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: 80px 0;
-      z-index: 10;
-      backdrop-filter: blur(8px);
-      border-radius: 18px 0 0 18px;
-      transition: background 0.6s ease;
-      position: relative;
-    }
-
-    .binder-wrapper:has(#tab-1.active) .spine { background: rgba(255, 0, 132, 0.2); }
-    .binder-wrapper:has(#tab-2.active) .spine { background: rgba(0, 255, 94, 0.2); }
-    .binder-wrapper:has(#tab-3.active) .spine { background: rgba(147, 197, 253, 0.2); }
-
-
-    .hole {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.1);
-      box-shadow: 
-        inset 0 4px 10px rgba(0,0,0,0.4),
-        0 1px 1px rgba(255,255,255,0.2);
-    }
-
-    .content-area {
-      flex-grow: 1;
-      position: relative;
-      padding: 0;
-      overflow: visible;
-      background: #ffffff;
-      perspective: 3000px;
-      isolation: isolate;
-    }
-
-    @media (max-width: 1024px) {
-      .binder-wrapper { width: 92vw; height: 85vh; margin-top: 60px; }
-      .back-button { top: 20px; left: 20px; width: 44px; height: 44px; }
-      .spine { width: 48px; padding: 60px 0; }
-    }
-
-    .page {
-      --page-flip-duration: 1080ms;
-      --page-fade-in-duration: 320ms;
-      --page-fade-out-duration: 220ms;
-      --page-fade-in-delay: 220ms;
-      --page-fade-out-delay: 360ms;
-      position: absolute;
-      inset: 20px;
-      background-color: white;
-      border-radius: 8px;
-      opacity: 0;
-      pointer-events: none;
-      overflow: hidden;
-      overflow-anchor: none;
+    .title .book, .subjects button:nth-child(1), .lesson p { animation-delay: 70ms; }
+    .subjects button:nth-child(2), .actions, .tools > * { animation-delay: 140ms; }
+    .subjects button:nth-child(3) { animation-delay: 210ms; }
+    #pages :global(canvas:first-child) {
       transform-origin: left center;
-      transform: rotateY(12deg) scale(0.985);
-      transition: 
-        transform var(--page-flip-duration) cubic-bezier(0.22, 0.61, 0.36, 1),
-        opacity var(--page-fade-out-duration) ease-in var(--page-fade-out-delay);
-      backface-visibility: hidden;
-      will-change: transform, opacity;
-      box-shadow:
-        0 0 0 1px rgba(15, 23, 42, 0.04),
-        0 18px 40px rgba(15, 23, 42, 0.08);
-      z-index: 1;
+      animation: turn 500ms var(--ease);
     }
-
-    .page.active {
-      opacity: 1;
-      pointer-events: auto;
-      transform: rotateY(0deg) scale(1);
-      z-index: 2;
-      transition: 
-        transform var(--page-flip-duration) cubic-bezier(0.16, 1, 0.3, 1),
-        opacity var(--page-fade-in-duration) ease-out var(--page-fade-in-delay);
+    @keyframes settle {
+      from { transform: translateY(16px); opacity: .4; }
     }
-
-    .page.turned-out {
-      transform: rotateY(-120deg) scale(0.95);
-      opacity: 0;
-      z-index: 3;
-      transition:
-        transform var(--page-flip-duration) cubic-bezier(0.55, 0.06, 0.68, 0.19),
-        opacity var(--page-fade-out-duration) ease-in var(--page-fade-out-delay);
+    @keyframes turn {
+      from { transform: perspective(1600px) rotateY(-28deg); opacity: .3; }
     }
-
-    .pdf-viewer {
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-      background: white;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      overflow-y: auto;
-      overflow-x: hidden;
-      overflow-anchor: none;
-      overscroll-behavior: contain;
-      scroll-behavior: auto;
-      touch-action: pan-y;
-    }
-
-    .pdf-render-container {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding-bottom: 40px;
-    }
-
-    .pdf-render-container canvas {
-      width: 100% !important;
-      height: auto !important;
-      display: block;
-      border-bottom: 1px solid #f0f0f0; 
-      background: white;
-    }
-
-    .pdf-loading {
-      padding: 60px;
-      color: #999;
-      font-size: 0.9rem;
-      font-style: italic;
-    }
-
-    .tabs-container {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 13px;
-      z-index: 1;
-      height: 100%;
-      margin-left: -20px;
-      position: relative;
-    }
-
-    .active-bloom {
-      position: absolute;
-      left: 0;
-      transform: translate(-30%, -50%);
-      width: 400px;
-      height: 400px;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0;
-      transition: 
-        opacity 0.8s ease,
-        top 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
-        background 0.6s ease;
-      pointer-events: none;
-      z-index: -1;
-    }
-
-    .tabs-container:has(#tab-1.active) .active-bloom { 
-      top: 17.8%; 
-      opacity: 0.2; 
-      background: radial-gradient(circle, rgba(255, 32, 147, 1), transparent 70%); 
-    }
-    .tabs-container:has(#tab-2.active) .active-bloom { 
-      top: 48%; 
-      opacity: 0.2; 
-      background: radial-gradient(circle, rgba(55, 255, 129, 1), transparent 70%); 
-    }
-    .tabs-container:has(#tab-3.active) .active-bloom { 
-      top: 80.2%; 
-      opacity: 0.2; 
-      background: radial-gradient(circle, rgba(57, 149, 255, 1), transparent 70%); 
-    }
-
-    .binder-tab {
-      writing-mode: vertical-rl;
-      padding: 16px 12px 16px 28px;
-      min-height: 180px; 
-      width: 72px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      border: none;
-      border-radius: 0 16px 16px 0;
-      font-family: inherit;
-      font-size: 0.85rem;
-      line-height: 1.4;
-      font-weight: 600;
-      color: #777;
-      background: rgba(255, 255, 255, 0.4);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-      position: relative;
-      box-shadow: 4px 0 10px rgba(0,0,0,0.05);
-      text-align: center;
-      word-break: break-word;
-    }
-
-    .binder-tab:hover {
-      transform: translateX(10px);
-      color: #000; 
-      background: rgba(255, 255, 255, 0.6);
-    }
-
-    .binder-tab.active {
-      width: 88px;
-      padding-left: 36px;
-      transform: translateX(4px);
-      z-index: 20;
-      box-shadow: 12px 0 30px rgba(0,0,0,0.1);
-      color: white;
-    }
-    
-    .tab-pink.active { background: rgba(244, 114, 182, 0.35); }
-    .tab-green.active { background: rgba(134, 239, 172, 0.35); }
-    .tab-blue.active { background: rgba(147, 197, 253, 0.35); }
-
-    #tab-1 { transform: translateY(1px); }
-    #tab-3 { transform: translateY(-1px); }
-
-    .hovering-link { cursor: pointer; }
-  </style>
-
-  <script is:inline>
-    async function loadPDF(viewer) {
-      const pdfjsLib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
-      if (!pdfjsLib) return;
-
-      if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-      }
-
-      const url = viewer.dataset.url;
-      const container = viewer.querySelector('.pdf-render-container');
-      const loader = viewer.querySelector('.pdf-loading');
-      
-      if (!url || container.dataset.loaded === "true") return;
-
-      try {
-        const loadingTask = pdfjsLib.getDocument(url);
-        const pdf = await loadingTask.promise;
-        
-        container.innerHTML = '';
-        const dpr = window.devicePixelRatio || 1;
-        
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          const page = await pdf.getPage(pageNum);
-          const initialViewport = page.getViewport({ scale: 1 });
-          const baseScale = (container.clientWidth) / initialViewport.width;
-          const viewport = page.getViewport({ scale: baseScale * dpr });
-
-          const canvas = document.createElement('canvas');
-          const context = canvas.getContext('2d');
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          canvas.style.width = "100%";
-          canvas.style.height = "auto";
-
-          const renderContext = {
-            canvasContext: context,
-            viewport: viewport,
-            intent: 'display'
-          };
-          
-          await page.render(renderContext).promise;
-          container.appendChild(canvas);
-        }
-        
-        container.dataset.loaded = "true";
-        if (loader) loader.style.display = 'none';
-      } catch (error) {
-        console.error('Error loading PDF:', error);
-        if (loader) loader.textContent = 'Failed to load PDF.';
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const overlay = document.getElementById('white-fade-overlay');
-      const backButton = document.querySelector('.back-button');
-      const tabs = document.querySelectorAll('.binder-tab');
-      const pages = document.querySelectorAll('.page');
-      const PAGE_FLIP_DURATION = 1080;
-
-      if (overlay) {
-        setTimeout(() => {
-          overlay.style.opacity = '0';
-        }, 50);
-      }
-
-      if (backButton && overlay) {
-        backButton.addEventListener('click', (e) => {
-          e.preventDefault();
-          const targetHref = backButton.getAttribute('href');
-
-          document.body.style.pointerEvents = 'none';
-          overlay.style.transition = 'opacity 0.2s ease';
-          overlay.style.opacity = '1';
-
-          setTimeout(() => {
-            window.location.href = targetHref;
-          }, 150);
-        });
-      }
-
-      const resetPageScroll = (page) => {
-        page.scrollTop = 0;
-        page.scrollLeft = 0;
-
-        const viewer = page.querySelector('.pdf-viewer');
-        if (!viewer) return;
-
-        viewer.scrollTop = 0;
-        viewer.scrollLeft = 0;
-      };
-
-      const schedulePageScrollReset = (page) => {
-        resetPageScroll(page);
-        requestAnimationFrame(() => {
-          resetPageScroll(page);
-          requestAnimationFrame(() => resetPageScroll(page));
-        });
-        setTimeout(() => resetPageScroll(page), 80);
-      };
-
-      const activatePage = (page) => {
-        page.removeAttribute('aria-hidden');
-        page.removeAttribute('inert');
-        page.classList.add('active');
-      };
-
-      const deactivatePage = (page) => {
-        page.setAttribute('aria-hidden', 'true');
-        page.setAttribute('inert', '');
-      };
-      
-      const waitForLib = () => {
-        const pdfjsLib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
-        if (pdfjsLib) {
-          init();
-        } else {
-          setTimeout(waitForLib, 100);
-        }
-      };
-
-      const init = () => {
-        const activeViewer = document.querySelector('.page.active .pdf-viewer');
-        if (activeViewer) loadPDF(activeViewer);
-
-        tabs.forEach(tab => {
-          tab.addEventListener('click', () => {
-            const targetId = tab.getAttribute('data-target');
-            if (!targetId) return;
-
-            const currentPage = document.querySelector('.page.active');
-            if (currentPage?.id === targetId) {
-              schedulePageScrollReset(currentPage);
-              return;
-            }
-
-            tabs.forEach(t => {
-              t.classList.remove('active');
-              t.setAttribute('aria-selected', 'false');
-            });
-            tab.classList.add('active');
-            tab.setAttribute('aria-selected', 'true');
-
-            pages.forEach((p) => {
-              const isTarget = p.id === targetId;
-              const isCurrent = currentPage && p === currentPage;
-
-              p.classList.remove('active', 'turned-out');
-
-              if (isTarget) {
-                p.removeAttribute('aria-hidden');
-                p.removeAttribute('inert');
-                schedulePageScrollReset(p);
-                requestAnimationFrame(() => {
-                  activatePage(p);
-                  schedulePageScrollReset(p);
-                });
-                const viewer = p.querySelector('.pdf-viewer');
-                if (viewer) {
-                  loadPDF(viewer).finally(() => schedulePageScrollReset(p));
-                }
-                return;
-              }
-
-              if (isCurrent) {
-                p.classList.add('turned-out');
-              }
-
-              setTimeout(() => {
-                if (!p.classList.contains('active')) {
-                  resetPageScroll(p);
-                  deactivatePage(p);
-                  p.classList.remove('turned-out');
-                }
-              }, PAGE_FLIP_DURATION);
-            });
-          });
-        });
-      };
-
-      waitForLib();
-
-      const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-      if (!isTouchDevice) {
-        const interactiveElements = document.querySelectorAll('.interactive-element');
-        interactiveElements.forEach(el => {
-          el.addEventListener('mouseenter', () => document.body.classList.add('hovering-link'));
-          el.addEventListener('mouseleave', () => document.body.classList.remove('hovering-link'));
-        });
-      }
-    });
-
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        document.querySelectorAll('.pdf-render-container').forEach(container => {
-          container.dataset.loaded = "false";
-          const viewer = container.closest('.pdf-viewer');
-          const page = container.closest('.page');
-          if (page && page.classList.contains('active')) {
-            loadPDF(viewer);
-          }
-        });
-      }, 500);
-    });
-  </script>
-</body>
-</html>
+  }
+</style>

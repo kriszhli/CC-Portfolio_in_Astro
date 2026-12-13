@@ -1,0 +1,70 @@
+<figure class="survey">
+  <figcaption>How many more people chose pizza than pasta?</figcaption>
+  <div class="vote">Pizza <span><i></i></span> 9</div>
+  <div class="vote">Pasta <span><i></i></span> 5</div>
+  <div class="choices" role="group" aria-label="Choose the difference in votes" hidden>
+    {[3,4,5].map(n => <button class="button" type="button" aria-pressed="false" value={n}>{n} more</button>)}
+  </div>
+  <p role="status">Four more people chose pizza. Count the votes beyond five.</p>
+</figure>
+
+<script>
+  const survey = document.querySelector<HTMLElement>('.survey')!;
+  const feedback = survey.querySelector('p')!;
+  const choices = survey.querySelector<HTMLElement>('.choices')!;
+  const answer = feedback.textContent;
+  feedback.textContent = '';
+  choices.hidden = false;
+  for (const option of choices.querySelectorAll('button')) {
+    option.addEventListener('click', () => {
+      for (const button of choices.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button === option));
+      }
+      const correct = option.value === '4';
+      survey.classList.toggle('correct', correct);
+      feedback.textContent = correct ? answer : 'Try again. Start at five and count up to nine.';
+    });
+  }
+</script>
+
+<style>
+  .survey { margin: .7em auto 0; }
+  figcaption { font-weight: 800; color: var(--denim); margin-bottom: .75em; }
+  .vote {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 2.35em 1fr 1em;
+    gap: .45em;
+    font: 700 var(--lead)/1.5 var(--hand);
+  }
+  .vote span {
+    display: flex;
+    height: .87em;
+    filter: drop-shadow(1px 2px 1px #3a19097d);
+  }
+  i, .vote:first-of-type span::after {
+    background: var(--weave) center / 190px var(--denim);
+    background-blend-mode: multiply;
+    flex: 0 0 calc(500% / 9);
+    border-block: 1px dashed var(--paper);
+    border-radius: 2px;
+  }
+  .vote:first-of-type span::after { content: ''; flex: 1 1 0; }
+  .correct .vote:first-of-type span::after { background-color: var(--accent); }
+  .choices { display: flex; gap: 8px; margin: 1.2em 0 .8em; }
+  .choices button {
+    --cloth: #fbd382;
+    padding-inline: .55em;
+    color: var(--ink);
+    text-shadow: 0 1px 1px #ffebbd;
+    font-size: clamp(.875rem, 3.8vw, 1.125rem);
+    flex: 1;
+  }
+  .choices button::after { border-color: #884126a8; filter: none; }
+  .choices button:nth-child(odd) { rotate: -2deg; }
+  .choices button[aria-pressed="true"] { --cloth: var(--denim); color: var(--paper); text-shadow: none; }
+  .choices button[aria-pressed="true"]::after { border-color: #fffe; }
+  .correct button[aria-pressed="true"] { --cloth: #386147; }
+  p { color: var(--accent); font-size: var(--small); min-height: 2.6em; line-height: 1.3; }
+  .correct p { color: #285330; }
+</style>
