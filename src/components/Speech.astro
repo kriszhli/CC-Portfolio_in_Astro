@@ -1,0 +1,44 @@
+---
+import { getImage } from 'astro:assets';
+import paper from '../assets/materials/stationery.png';
+const grain = await getImage({ src: paper, width: 430, format: 'webp', quality: 87 });
+interface Props { id: string; tail?: 'left' | 'right' | 'center' }
+const { id, tail = 'center' } = Astro.props;
+const outline = tail === 'center'
+  ? 'M97 78C39 78 6 65 6 41Q7 6 118 5C190 4 232 15 233 39C235 68 183 77 126 78Q117 89 98 96Q104 88 105 78Z'
+  : 'M83 82C38 80 7 68 7 43Q7 5 118 5C190 4 232 13 233 43Q234 60 201 71Q207 83 226 95Q197 93 176 78Q138 85 83 82Z';
+---
+<span class="speech">
+  <svg viewBox="0 0 240 103" preserveAspectRatio="none" aria-hidden="true" class:list={[tail]}>
+    <defs>
+      <pattern id={id} patternUnits="userSpaceOnUse" width="240" height="103">
+        <rect width="240" height="103" fill="#fffdf0" />
+        <image href={grain.src} width="240" height="103" preserveAspectRatio="xMidYMid slice" />
+      </pattern>
+    </defs>
+    <path d={outline} fill={`url(#${id})`} stroke="#fffaf0" stroke-width="9" stroke-linejoin="round" />
+    <path d={outline} fill="none" stroke="#60392c" stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M22 25Q29 18 49 15M47 69L62 72" fill="none" stroke="#754134" stroke-width="1.3" stroke-linecap="round" />
+  </svg>
+  <span class="words"><slot /></span>
+</span>
+<style>
+  .speech {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    filter: drop-shadow(0 1px .6px #541c0b8a) drop-shadow(2px 4px 2px #52200648);
+  }
+  svg { width: 100%; height: 100%; }
+  .left { scale: -1 1; }
+  .words {
+    position: absolute;
+    inset: 6% 6% 25%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4c2d23;
+    text-align: center;
+  }
+</style>

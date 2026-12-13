@@ -15,38 +15,68 @@ interface Props {
   piece: keyof typeof bounds;
   href?: string;
   label?: string;
+  description?: string;
 }
-const { piece, href, label } = Astro.props;
+const { piece, href, label, description } = Astro.props;
 const sheet = await getImage({ src: patches, format: 'webp', quality: 93 });
 const [x, y, width, height] = bounds[piece];
 const scale = `${100 * patches.width / width}% ${100 * patches.height / height}%`;
 const offset = `${100 * x / (patches.width - width)}% ${100 * y / (patches.height - height)}%`;
 const Tag = href ? 'a' : 'span';
 ---
-<Tag class="patch" href={href} data-resume={piece === 'resume' ? '' : undefined} aria-label={label} aria-hidden={!href || undefined}>
+<Tag class="patch" href={href} data-resume={piece === 'resume' ? '' : undefined} aria-label={label} aria-describedby={description} aria-hidden={!href || undefined}>
   <span style={{
     aspectRatio: `${width}/${height}`,
     background: `url("${sheet.src}") ${offset} / ${scale} no-repeat`,
   }}></span>
+  {href && (
+    <svg class="tickle" viewBox="0 0 60 52" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path pathLength="1" d="M8 28 Q6 17 12 6" />
+      <path pathLength="1" d="M21 35 30 24 31 29 45 16" />
+      <path pathLength="1" d="M30 46 Q42 40 55 44" />
+    </svg>
+  )}
 </Tag>
 
 <style>
   .patch, .patch span { display: block; }
   .patch { border-radius: 12%; transform: rotate(var(--tilt, 0deg)); }
   .patch span {
+    pointer-events: none;
     filter: drop-shadow(.06em .14em .075em #2b1406c2)
       drop-shadow(.22em .3em .19em #351a099b) drop-shadow(.79em 1.02em .46em #53260d80);
   }
+  .tickle {
+    position: absolute;
+    width: 23%;
+    right: -15%;
+    top: -15%;
+    color: #a33526;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 1px .5px #fff8de);
+  }
+  .patch:is([data-peek],:focus-visible) .tickle { opacity: 1; }
+  :global(.notebook) .tickle, :global(.easel) .tickle, :global(.cv) .tickle {
+    left: -14%; scale: -1 1; color: #294362;
+  }
   @media (prefers-reduced-motion: no-preference) {
-    a { transition: transform .33s var(--ease); }
-    a span { transition: filter .33s var(--ease); }
+    a:is([data-peek],:focus-visible) .tickle path { animation: sketch .29s var(--ease) backwards; }
+    a:is([data-peek],:focus-visible) .tickle { animation: wiggle .35s .26s alternate infinite steps(2); }
+    .patch .tickle path:nth-child(2) { animation-delay: 60ms; }
+    .patch .tickle path:nth-child(3) { animation-delay: 120ms; }
+    @keyframes sketch { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+    @keyframes wiggle { to { rotate: 9deg; translate: 2% -5%; } }
+    /* The link stays still while its cloth lifts under the pointer. */
+    a span { transition: transform .33s var(--ease), filter .33s var(--ease); }
+    a[data-peek] span { transform: translateY(-3%) rotate(calc(var(--tilt) * -.3)) scale(1.04); }
     @media (hover: hover) {
-      a.patch:hover { transform: translateY(-4%) rotate(calc(var(--tilt) * .52)) scale(1.08); }
       a.patch:hover span {
+        transform: translateY(-4%) rotate(calc(var(--tilt) * -.48)) scale(1.08);
         filter: brightness(1.05) drop-shadow(.13em .32em .22em #31170868)
           drop-shadow(.6em .9em .44em #3e1b0773) drop-shadow(1em 1.35em .8em #46270d73);
       }
     }
-    a.patch:active { transform: translateY(1%) rotate(var(--tilt)) scale(.97); }
+    a.patch:active span { transform: translateY(1%) scale(.97); }
   }
 </style>

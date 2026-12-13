@@ -1,0 +1,84 @@
+---
+import Speech from './Speech.astro';
+interface Props { word: 'hello' | 'letter' | 'résumé' | 'easel' | 'book' | 'diploma' }
+const { word } = Astro.props;
+const terms = {
+  hello: ['你好', 'nǐ hǎo'],
+  letter: ['信', 'xìn'],
+  résumé: ['简历', 'jiǎnlì'],
+  easel: ['画架', 'huàjià'],
+  book: ['书', 'shū'],
+  diploma: ['文凭', 'wénpíng'],
+};
+const [han, pinyin] = terms[word];
+---
+<span class="term" id={`word-${word}`}>
+  <Speech id={`paper-${word}`}>
+    <span class="translation">
+      <span lang="zh-Hans">{han}</span>
+      <span lang="zh-Latn">{pinyin}</span>
+      <span class="meaning">{word}</span>
+    </span>
+  </Speech>
+</span>
+<style>
+  .term {
+    position: absolute;
+    left: 52%;
+    bottom: 93%;
+    translate: -50% 0;
+    rotate: 4deg;
+    width: clamp(134px, min(14cqw, 24cqh), 245px);
+    aspect-ratio: 2;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    transform: translateY(6px) scale(.88);
+    transform-origin: 42% 95%;
+    transition: transform .23s var(--ease), opacity .16s;
+    font: 700 clamp(14px, min(1.43cqw, 2.45cqh), 25px)/1.12 Nunito, sans-serif;
+  }
+  :global([data-peek]) + .term, :global(a:focus-visible) + .term {
+    opacity: 1;
+    transform: none;
+  }
+  .translation { display: grid; grid-template-columns: auto auto; align-items: center; gap: .12em .34em; }
+  [lang="zh-Hans"] { font: 600 1.22em/1.12 var(--han); color: var(--accent); }
+  .meaning { grid-column: span 2; font: 700 1.15em/1 var(--hand); color: var(--denim); }
+  #word-hello {
+    left: 51%;
+    top: max(34.8%, 92% - 36cqw);
+    bottom: auto;
+    translate: -50% -50%;
+    rotate: -4deg;
+  }
+  #word-letter { bottom: 90%; left: 56%; }
+  #word-résumé { bottom: 90%; left: 31%; rotate: -5deg; }
+  #word-book { bottom: 91%; }
+  #word-easel { left: 46%; }
+  #word-diploma { rotate: -5deg; }
+  @media (max-aspect-ratio: 5/4) {
+    #word-hello { left: 53%; top: max(43.5%, 92.5% - 44.5cqw); }
+  }
+  @media (max-aspect-ratio: 7/8) {
+    #word-hello { left: 48%; top: clamp(52.5%, 92% - 50cqw, 57%); }
+    #word-résumé { left: 42%; }
+  }
+  @media (max-aspect-ratio: 2/3) {
+    #word-hello {
+      left: 50%; top: clamp(58.5%, 93% - 72cqw, 61%); width: 29%; aspect-ratio: 1.75;
+      font-size: clamp(11.5px, 3.35cqw, 22px);
+    }
+    #word-letter { left: 55%; }
+    #word-easel { left: 55%; }
+    #word-résumé, #word-diploma { left: 42%; }
+  }
+  @media (max-width: 365px) {
+    #word-easel { left: 63%; }
+    #word-résumé, #word-diploma { left: 34%; }
+  }
+  @media (max-height: 480px) and (orientation: landscape) {
+    .term { width: 116px; font-size: 12px; }
+    #word-letter { left: 71%; }
+  }
+</style>

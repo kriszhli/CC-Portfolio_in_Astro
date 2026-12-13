@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import InteractiveElement from '../components/InteractiveElement.astro';
+import DeskPlay from '../components/DeskPlay.astro';
+import WordBubble from '../components/WordBubble.astro';
 import DeskNotes from '../components/DeskNotes.astro';
 import portrait from '../assets/PNGs/Person.png';
 import PatchworkName from '../components/PatchworkName.astro';
@@ -29,39 +31,36 @@ const root = import.meta.env.BASE_URL;
           <path d="M5 24 Q8 15 6 5 M19 32 L30 19 30 26 45 11 M28 46 Q40 39 55 42" />
         </svg>
       </h1>
-      <a href="#about" class="portrait" aria-label="About me, Ms. Cici Qiao">
+      <a href="#about" class="portrait" aria-describedby="word-hello" aria-label="About me, Ms. Cici Qiao">
         <Image src={portrait} alt="" quality={94} loading="eager" fetchpriority="high" />
-        <span>
-          About me
-          <svg width="22" height="24" viewBox="0 0 25 24" aria-hidden="true">
-            <path d="M11 22C9 17 0 10 2 6Q5 -1 12 8C18 -5 32 3 11 22Z" />
-          </svg>
-        </span>
+        <span>About me</span>
       </a>
+      <WordBubble word="hello" />
       <div class="piece notebook">
-        <InteractiveElement label="Read recommendations" href={`${root}/recommendations/`} piece="notebook" />
+        <InteractiveElement label="Read recommendations" href={`${root}/recommendations/`} piece="notebook" description="word-letter" />
+        <WordBubble word="letter" />
       </div>
       <div class="piece cv">
-        <InteractiveElement label="View résumé" href={resume.src} piece="resume" />
+        <InteractiveElement label="View résumé" href={resume.src} piece="resume" description="word-résumé" />
+        <WordBubble word="résumé" />
       </div>
       <div class="piece easel">
-        <InteractiveElement label="Teaching philosophy" href="#philosophy" piece="easel" />
+        <InteractiveElement label="Teaching philosophy" href="#philosophy" piece="easel" description="word-easel" />
+        <WordBubble word="easel" />
       </div>
       <div class="piece book">
-        <InteractiveElement label="Open sample lesson plans" href={`${root}/lesson-plan/`} piece="book" />
+        <InteractiveElement label="Open sample lesson plans" href={`${root}/lesson-plan/`} piece="book" description="word-book" />
+        <WordBubble word="book" />
       </div>
       <div class="piece diploma">
-        <InteractiveElement label="Credentials" href="#credentials" piece="diploma" />
+        <InteractiveElement label="Credentials" href="#credentials" piece="diploma" description="word-diploma" />
+        <WordBubble word="diploma" />
       </div>
+      <DeskPlay />
     </div>
     <DeskNotes />
   </main>
 </Layout>
-
-<script>
-  import { patchwork } from '../scripts/patchwork';
-  patchwork(document.querySelector<HTMLButtonElement>('.name')!);
-</script>
 
 <style>
   main { overflow: clip; }
@@ -73,6 +72,7 @@ const root = import.meta.env.BASE_URL;
     margin: auto;
     width: min(100%, 180svh);
     user-select: none;
+    touch-action: pinch-zoom;
   }
   h1 {
     position: absolute;
@@ -170,7 +170,6 @@ const root = import.meta.env.BASE_URL;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: .25em;
     left: 45%;
     bottom: 9%;
     translate: -50%;
@@ -190,7 +189,6 @@ const root = import.meta.env.BASE_URL;
     opacity: .95;
     filter: drop-shadow(1px 2px 1px #24100077);
   }
-  .portrait svg { fill: #a12b25; width: .69em; height: .71em; transform: rotate(8deg); }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .portrait:is(:hover,:focus-visible) { transform: rotate(1.5deg) translateY(-1%); }
     .portrait:is(:hover,:focus-visible) span { transform: rotate(-8deg) scale(1.1); }
@@ -203,7 +201,20 @@ const root = import.meta.env.BASE_URL;
     translate: -50% -50%;
     font-size: clamp(10px, 1.3cqw, 28px);
   }
-  .piece:is(:hover, :focus-within) { z-index: 3; }
+  .piece:is(:hover, :focus-within, :has([data-peek])) { z-index: 5; }
+  @media (prefers-reduced-motion: no-preference) {
+    .piece :global(.patch > span) { animation: land .61s var(--delay, 0s) cubic-bezier(.21,.8,.32,1) backwards; }
+    .cv { --delay: .08s; }
+    .book { --delay: .16s; }
+    .easel { --delay: .23s; }
+    .diploma { --delay: .29s; }
+    @keyframes land {
+      0% { transform: translateY(-18%) rotate(-8deg) scale(1.09); opacity: 0; }
+      57% { transform: translateY(1%) rotate(2deg) scale(.98); opacity: 1; }
+      77% { transform: translateY(-2%) rotate(-1deg) scale(1.02); }
+      100% { transform: none; }
+    }
+  }
   .notebook {
     --tilt: -11deg;
     top: 45%; left: 14.2%; width: min(16.6%, 26cqh);
