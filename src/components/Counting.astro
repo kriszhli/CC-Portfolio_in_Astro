@@ -29,11 +29,7 @@ const numbers = [
     <span class="shore"><SeaOtter /></span>
     <span class="question">
       <Speech id="question-paper" tail="left">
-        <span class="ask" id="count-prompt">
-          <span class="target"></span>
-          <span class="model" lang="zh-Hans"></span>
-          <span class="reading" lang="zh-Latn"></span>
-        </span>
+        <span class="ask" id="count-prompt"></span>
       </Speech>
     </span>
     <button class="listen" type="button" aria-label="Hear the number in Mandarin" hidden>
@@ -92,11 +88,8 @@ const numbers = [
   }
   .shore { position: relative; width: 20%; aspect-ratio: 1.12; z-index: 2; pointer-events: none; }
   .question { width: 53%; aspect-ratio: 2.38; transform: rotate(2deg); }
-  .ask { display: flex; align-items: center; gap: .4em; font: 700 clamp(21px, 4.9vw, 32px)/1 var(--hand); }
-  .target { white-space: nowrap; }
-  .model { color: var(--accent); font: 600 1.05em/1.2 var(--han); }
+  .ask { white-space: nowrap; font: 700 clamp(26px, 6vw, 40px)/1 var(--hand); }
   .reading { font: 720 clamp(16px, 3.8vw, 20px)/1.4 Nunito, sans-serif; }
-  .ask .reading { font-size: .69em; }
   .listen, .memory {
     display: inline-flex;
     align-items: center;
@@ -173,7 +166,7 @@ const numbers = [
     .guide { margin: 0; }
     .shore { width: 17%; }
     .question { width: 47%; }
-    .ask { font-size: 28px; }
+    .ask { font-size: 34px; }
     .seashore { margin-block: 10px; row-gap: 13px; }
     .token { width: min(88%, 10svh); }
     .again { margin-top: 0; }
@@ -182,7 +175,6 @@ const numbers = [
     .guide { margin: 7% 0 4%; gap: 2%; }
     .question { width: 59%; aspect-ratio: 2.06; }
     .number { font-size: 16px; }
-    .ask { gap: .27em; }
     .seashore { margin-inline: -2.5%; }
     .again { gap: 4%; }
     .again .ribbon { padding-inline: 1.1em; }
@@ -208,7 +200,7 @@ const numbers = [
     .listen { flex-direction: row; gap: 4px; font-size: 14px; }
     .listen svg { width: 20px; }
     .direction { font-size: 16px; }
-    .ask { font-size: clamp(17px, 2.9vw, 24px); gap: .24em; }
+    .ask { font-size: clamp(20px, 3.6vw, 30px); }
     .token { width: min(80%, 14svh); margin-bottom: 2px; }
     .reading { font-size: 15px; }
     .number { font-size: 17px; }

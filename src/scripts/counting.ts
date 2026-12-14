@@ -7,9 +7,7 @@ export function setupCounting(dialog: HTMLDialogElement) {
   const shore = dialog.querySelector<HTMLElement>('.shore')!;
   const tide = shore.querySelector<HTMLElement>('.tide')!;
   const swimmer = diver(tide);
-  const target = dialog.querySelector<HTMLElement>('.target')!;
-  const model = dialog.querySelector<HTMLElement>('.model')!;
-  const reading = dialog.querySelector<HTMLElement>('.ask .reading')!;
+  const target = dialog.querySelector<HTMLElement>('#count-prompt')!;
   const directions = dialog.querySelector<HTMLElement>('.direction')!;
   const announce = directions.querySelector<HTMLElement>('.announce')!;
   const hint = directions.querySelector<HTMLElement>('.hint')!;
@@ -30,12 +28,9 @@ export function setupCounting(dialog: HTMLDialogElement) {
     shore.append(tide);
   }
 
-  function prompt(number: number, reveal = !memory) {
+  function prompt(number: number) {
     current = number;
-    const { han, pinyin } = words[number - 1];
     target.textContent = counted === total ? String(number) : `Find ${number}`;
-    model.textContent = reveal ? han : '';
-    reading.textContent = reveal ? pinyin : '';
     announce.textContent = counted === total ? '' : `Find ${number}. `;
     listen.setAttribute('aria-label', `Hear ${number} in Mandarin`);
   }
@@ -55,7 +50,7 @@ export function setupCounting(dialog: HTMLDialogElement) {
       prompt(counted + 1);
     } else {
       hint.textContent = 'You found all ten. Tap a number to review.';
-      prompt(total, true);
+      prompt(total);
     }
     remember('count', String(counted));
     remember('memory', String(memory));
@@ -92,13 +87,12 @@ export function setupCounting(dialog: HTMLDialogElement) {
     const { han, pinyin, clue } = words[n - 1];
     delete directions.dataset.feedback;
     if (counted === total) {
-      prompt(n, true);
+      prompt(n);
       visit(numeral);
       hint.textContent = `${han} (${pinyin}) means ${n}. ${clue}`;
       return;
     }
     if (n !== counted + 1) {
-      prompt(counted + 1, true);
       directions.dataset.feedback = 'retry';
       hint.textContent = `You picked ${n}. ${words[counted].clue}`;
       if (canMove()) numeral.animate({ rotate: ['0deg', '-4deg', '4deg', '0deg'] }, { duration: 260 });
