@@ -2,14 +2,29 @@
 import { getImage } from 'astro:assets';
 import SeaOtter from './SeaOtter.astro';
 import Speech from './Speech.astro';
-import shells from '../assets/play/shells.png';
-const shellsImage = await getImage({ src: shells, width: 504, format: 'webp', quality: 91 });
+import artwork from '../assets/play/ocean-numbers.png';
+const sheet = await getImage({ src: artwork, width: 1240, format: 'webp', quality: 94 });
+
+// Each square includes transparent space around the full character. Keep the
+// crop with the word so the pictures follow the numbers through every shuffle.
+const size = 388;
 const numbers = [
-  ['一', 'yī'], ['二', 'èr'], ['三', 'sān'], ['四', 'sì'], ['五', 'wǔ'],
-  ['六', 'liù'], ['七', 'qī'], ['八', 'bā'], ['九', 'jiǔ'], ['十', 'shí'],
+  { han: '一', pinyin: 'yī',  x: 8,    y: 0,   clue: 'Find one fish swimming straight across.' },
+  { han: '二', pinyin: 'èr',  x: 393,  y: 0,   clue: 'Look for two kelp blades, shorter on top.' },
+  { han: '三', pinyin: 'sān', x: 786,  y: 0,   clue: 'Find three fish, smallest in the middle.' },
+  { han: '四', pinyin: 'sì',  x: 1194, y: 0,   clue: 'Spot two rope ends inside a square.' },
+  { han: '五', pinyin: 'wǔ',  x: 1584, y: 0,   clue: 'Follow the slant of the red coral.' },
+  { han: '六', pinyin: 'liù', x: 4,    y: 384, clue: 'Look for a shell above a wave.' },
+  { han: '七', pinyin: 'qī',  x: 393,  y: 384, clue: 'Follow the kelp as it bends to the right.' },
+  { han: '八', pinyin: 'bā',  x: 777,  y: 384, clue: 'Find two mussels that fan apart.' },
+  { han: '九', pinyin: 'jiǔ', x: 1177, y: 384, clue: 'Look for a tentacle that curls up.' },
+  { han: '十', pinyin: 'shí', x: 1582, y: 384, clue: 'Find two sticks that cross in the middle.' },
 ];
 ---
-<div class="counting" style={{'--shells': `url("${shellsImage.src}")`}}>
+<div class="counting" style={{
+  '--ocean': `url("${sheet.src}")`,
+  '--sheet-size': `${artwork.width / size * 100}% ${artwork.height / size * 100}%`,
+}}>
   <div class="guide" hidden>
     <span class="shore"><SeaOtter /></span>
     <span class="question">
@@ -29,14 +44,23 @@ const numbers = [
       Listen
     </button>
   </div>
-  <div class="direction" role="status" aria-atomic="true" id="directions">Count the shells from 1 to 10.</div>
-  <div class="seashore" role="group" aria-label="Numbered seashells" aria-describedby="directions count-prompt">
-    {numbers.map(([han, pinyin], index) => (
-      <button type="button" class="shell" value={index + 1} disabled>
-        <span class="token" aria-hidden="true"><i class="shell-art"></i></span>
-        <span class="number">{index + 1}</span>
-        <span class="han" lang="zh-Hans">{han}</span>
-        <span class="reading" lang="zh-Latn">{pinyin}</span>
+  <div class="direction" role="status" aria-atomic="true" id="directions">
+    <span class="announce sr-only"></span>
+    <span class="hint">Follow the shapes from 1 to 10.</span>
+  </div>
+  <div class="seashore" role="group" aria-label="Chinese numbers made from ocean objects" aria-describedby="directions count-prompt">
+    {numbers.map(({ han, pinyin, x, y, clue }, index) => (
+      <button type="button" class="numeral" value={index + 1} data-clue={clue} disabled>
+        <span class="token" aria-hidden="true">
+          <i class="art" style={{
+            backgroundPosition: `${x / (artwork.width - size) * 100}% ${y / (artwork.height - size) * 100}%`,
+          }}></i>
+        </span>
+        <span class="label">
+          <span class="number">{index + 1}</span>
+          <span class="han sr-only" lang="zh-Hans">{han}</span>
+          <span class="reading" lang="zh-Latn">{pinyin}</span>
+        </span>
       </button>
     ))}
   </div>
@@ -70,8 +94,7 @@ const numbers = [
   .question { width: 53%; aspect-ratio: 2.38; transform: rotate(2deg); }
   .ask { display: flex; align-items: center; gap: .4em; font: 700 clamp(21px, 4.9vw, 32px)/1 var(--hand); }
   .target { white-space: nowrap; }
-  .model, .han { font: 600 clamp(25px, 5.1vw, 38px)/1.2 var(--han); }
-  .model { color: var(--accent); font-size: 1.05em; }
+  .model { color: var(--accent); font: 600 1.05em/1.2 var(--han); }
   .reading { font: 720 clamp(16px, 3.8vw, 20px)/1.4 Nunito, sans-serif; }
   .ask .reading { font-size: .69em; }
   .listen, .memory {
@@ -88,6 +111,7 @@ const numbers = [
   .listen { flex-direction: column; gap: 3px; font-size: clamp(14px, 3.6vw, 17px); }
   .listen svg { width: 1.65em; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-width: 2.25; }
   .direction { font: 400 clamp(1rem, 3.9vw, 1.28rem)/1.38 Kalam, var(--hand); text-wrap: balance; }
+  .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
   .direction[data-feedback="correct"] { color: #285330; }
   .direction[data-feedback="retry"] { color: var(--accent); }
   .seashore {
@@ -97,7 +121,7 @@ const numbers = [
     row-gap: clamp(14px, 2.55svh, 31px);
     margin: clamp(12px, 2.4svh, 27px) -1.3%;
   }
-  .shell {
+  .numeral {
     display: flex;
     position: relative;
     flex-direction: column;
@@ -107,27 +131,21 @@ const numbers = [
   }
   .token {
     display: block;
-    width: min(83%, max(44px, 10svh));
+    width: min(90%, 11svh);
     aspect-ratio: 1;
-    margin-bottom: .28em;
+    margin-bottom: .38em;
     position: relative;
   }
-  .shell-art {
+  .art {
     position: absolute;
     inset: 0;
-    background: var(--shells) 0 50% / 300% 100%;
-    rotate: -9deg;
+    background: var(--ocean) no-repeat 0 0 / var(--sheet-size);
     filter: drop-shadow(1px 2px 1px #32150a80) drop-shadow(2px 4px 3px #52200646);
     transition: transform .23s var(--ease);
   }
-  .shell:nth-child(3n + 2) .shell-art { background-position-x: 50%; rotate: 12deg; }
-  .shell:nth-child(3n) .shell-art { background-position-x: 100%; rotate: -3deg; }
-  .shell:nth-child(even) .shell-art { rotate: 7deg; }
   .token :global(.tide) { position: absolute; width: 110%; left: -5%; bottom: 0; }
+  .label { display: flex; align-items: center; gap: clamp(2px, 1vw - 1px, 7px); }
   .number {
-    position: absolute;
-    right: 4%;
-    top: -1%;
     display: grid;
     place-items: center;
     width: 1.25em;
@@ -136,17 +154,19 @@ const numbers = [
     border: 1.5px solid var(--accent);
     border-radius: 49% 54% 48% 52%;
     color: var(--accent);
-    font: 700 clamp(18px, 4.2vw, 26px)/1 var(--hand);
+    font: 700 clamp(16px, 3.6vw, 23px)/1 var(--hand);
     filter: drop-shadow(1px 2px 1px #371a134d);
     rotate: -8deg;
   }
-  .shell:is(:hover, :focus-visible) .shell-art { transform: translateY(-6%) rotate(9deg) scale(1.09); }
-  .shell:active .shell-art { transform: scale(.93); }
-  .shell .token:has(> .tide) .shell-art {
+  .numeral:is(:hover, :focus-visible) .art { transform: translateY(-5%) scale(1.08); }
+  .numeral:active .art { transform: scale(.93); }
+  .numeral .token:has(> .tide) .art {
     transform: translateY(28%) scale(.41);
     z-index: 1;
   }
-  .shell[data-found] .han { color: #356142; }
+  /* The single fish is much thinner than the other characters. */
+  .numeral[value="1"] .token:has(> .tide) .art { transform: translateY(24%) scale(.68); }
+  .numeral[data-found] .reading { color: #356142; }
   .again { display: flex; align-items: center; justify-content: center; gap: 6%; margin-top: 3%; }
   .again .ribbon { font-size: clamp(14px, 3.7vw, 17px); white-space: nowrap; }
   @media (min-width: 521px) and (max-height: 855px) {
@@ -155,16 +175,14 @@ const numbers = [
     .question { width: 47%; }
     .ask { font-size: 28px; }
     .seashore { margin-block: 10px; row-gap: 13px; }
-    .token { width: min(80%, 8.3svh); }
-    .han { font-size: 32px; }
+    .token { width: min(88%, 10svh); }
     .again { margin-top: 0; }
   }
   @media (max-width: 520px) {
     .guide { margin: 7% 0 4%; gap: 2%; }
     .question { width: 59%; aspect-ratio: 2.06; }
-    .shell .number { right: -3%; }
+    .number { font-size: 16px; }
     .ask { gap: .27em; }
-    .han { font-size: 27px; }
     .seashore { margin-inline: -2.5%; }
     .again { gap: 4%; }
     .again .ribbon { padding-inline: 1.1em; }
@@ -173,7 +191,7 @@ const numbers = [
     .guide { margin: 3% 0 1%; }
     .seashore { margin-block: 11px; row-gap: 12px; }
     .again { margin-top: 0; }
-    .direction { font-size: .93rem; min-height: 2.76em; display: grid; align-items: center; }
+    .direction { font-size: .93rem; }
   }
   @media (min-width: 521px) and (max-height: 580px) {
     .counting {
@@ -192,11 +210,12 @@ const numbers = [
     .direction { font-size: 16px; }
     .ask { font-size: clamp(17px, 2.9vw, 24px); gap: .24em; }
     .token { width: min(80%, 14svh); margin-bottom: 2px; }
-    .han { font-size: 24px; }
     .reading { font-size: 15px; }
-    .token :global(.tide) { position: absolute; width: 110%; left: -5%; bottom: 0; }
-  .number { font-size: 17px; }
+    .number { font-size: 17px; }
     .again { grid-column: 1 / -1; grid-row: 4; gap: 4%; }
     .again .ribbon, .memory { font-size: 14px; }
+  }
+  @media (max-width: 680px) {
+    .direction { min-height: 2.76em; display: grid; align-items: center; }
   }
 </style>
